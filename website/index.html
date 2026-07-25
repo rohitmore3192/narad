@@ -77,9 +77,18 @@
 
   <section class="install" id="install">
     <h2>One command. Done.</h2>
-    <p style="color:#94a3b8;margin-bottom:8px">Clone, start Docker Compose, open browser.</p>
-    <code>$ git clone https://github.com/rohitmore3192/narad<br>$ cd narad<br>$ docker compose up -d<br>$ open http://localhost:8080</code>
-    <p style="color:#64748b;font-size:13px;margin-top:12px">Requires: Docker, Docker Compose. PostgreSQL, Redis, NATS auto-provisioned.</p>
+
+    <div style="margin: 24px 0;">
+      <h4 style="color:#22c55e;margin-bottom:8px;font-size:14px">🟢 Linux / macOS</h4>
+      <code>$ curl -sSL https://narad.pages.dev/install.sh | bash</code>
+    </div>
+
+    <div style="margin: 24px 0;">
+      <h4 style="color:#3B82F6;margin-bottom:8px;font-size:14px">🔵 Windows (PowerShell — Run as Admin)</h4>
+      <code>$ irm https://narad.pages.dev/install.ps1 | iex</code>
+    </div>
+
+    <p style="color:#64748b;font-size:13px;margin-top:12px">Installs Docker, clones the repo, starts PostgreSQL + Redis + NATS + NCC automatically.<br>Open http://localhost:8080 — ready in 60 seconds.</p>
   </section>
 
   <footer class="footer">
