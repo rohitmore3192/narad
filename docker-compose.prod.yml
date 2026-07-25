@@ -1,0 +1,59 @@
+# Narad Production Docker Compose
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  ncc:
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 512M
+    environment:
+      NARAD_ENV: production
+      NARAD_PRODUCTION_MODE: "true"
+      NARAD_LOG_LEVEL: info
+      NARAD_LOG_FORMAT: json
+      NARAD_RATE_LIMIT: "300"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  postgres:
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/pg-backup.sh:/backup.sh
+
+  redis:
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  nats:
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    command: "-js -m 8222 --cluster nats://0.0.0.0:6222"
+
+volumes:
+  pgdata:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /data/narad/postgres

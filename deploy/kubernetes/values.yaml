@@ -1,0 +1,53 @@
+replicaCount: 3
+
+image:
+  repository: algoiq/narad-ncc
+  tag: 1.0.0-rc1
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 8080
+  grpcPort: 8443
+
+postgresql:
+  enabled: true
+  host: narad-postgresql
+  port: 5432
+  database: narad
+  username: narad
+
+redis:
+  enabled: true
+  host: narad-redis-master
+  port: 6379
+
+nats:
+  enabled: true
+  host: narad-nats
+  port: 4222
+
+ingress:
+  enabled: false
+  host: narad.local
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+monitoring:
+  prometheus:
+    enabled: true
+    path: /metrics
+  grafana:
+    enabled: false

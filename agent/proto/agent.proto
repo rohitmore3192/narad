@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package narad.agent.v1;
+
+option go_package = "github.com/algoiq/narad/ncc/api/proto/agent/v1;agentv1";
+
+service AgentService {
+  rpc RegisterAgent(RegisterAgentRequest) returns (RegisterAgentResponse);
+  rpc HeartbeatStream(stream Heartbeat) returns (stream HeartbeatResponse);
+  rpc RequestTunnel(TunnelRequest) returns (TunnelResponse);
+}
+
+message RegisterAgentRequest {
+  string agent_id = 1;
+  string hostname = 2;
+  string os_type = 3;
+  string os_version = 4;
+  string agent_version = 5;
+  string cpu_model = 6;
+  int32 cpu_cores = 7;
+  int64 ram_total_bytes = 8;
+  int64 disk_total_bytes = 9;
+  repeated string ip_addresses = 10;
+}
+
+message RegisterAgentResponse {
+  string session_token = 1;
+  string status = 2;
+  string server_id = 3;
+}
+
+message Heartbeat {
+  string agent_id = 1;
+  string status = 2;
+  double cpu_percent = 3;
+  int64 ram_used_bytes = 4;
+  int64 disk_used_bytes = 5;
+  int32 active_connections = 6;
+  int32 active_tunnels = 7;
+  uint64 uptime_seconds = 8;
+  int64 timestamp_unix = 9;
+}
+
+message HeartbeatResponse {
+  bytes config_delta = 1;
+  repeated string commands = 2;
+  bytes route_delta = 3;
+}
+
+message TunnelRequest {
+  string source_agent_id = 1;
+  string target_agent_id = 2;
+  string target_service = 3;
+}
+
+message TunnelResponse {
+  string tunnel_id = 1;
+  string peer_address = 2;
+  string session_key = 3;
+}

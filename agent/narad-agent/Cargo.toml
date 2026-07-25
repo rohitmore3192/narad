@@ -1,0 +1,30 @@
+[package]
+name = "narad-agent"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "narad-agent"
+path = "src/main.rs"
+
+[dependencies]
+tokio.workspace = true
+tonic.workspace = true
+prost.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml = "0.9"
+tracing.workspace = true
+tracing-subscriber.workspace = true
+sysinfo.workspace = true
+rustls.workspace = true
+rustls-pemfile.workspace = true
+tokio-rustls.workspace = true
+bytes.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+clap.workspace = true
+narad-proto = { path = "../narad-proto" }
+tokio-stream = "0.1"
+chrono = "0.4"
+num_cpus = "1.16"

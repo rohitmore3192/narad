@@ -1,0 +1,660 @@
+# Narad Authentication Architecture
+
+## 1. Overview
+
+Narad enforces a **Zero Trust** security model where every connection — whether between Agent and Control Center, or Agent and Agent — must be authenticated before any data exchange occurs. No implicit trust is granted based on network location, IP address, or prior connections.
+
+### Security Principles
+
+| Principle | Implementation |
+|---|---|
+| **Never trust, always verify** | Every request authenticated independently |
+| **Least privilege** | Agents and services get minimal required permissions |
+| **Defense in depth** | Multiple authentication layers (mTLS + token + RBAC) |
+| **Short-lived credentials** | Tokens expire; certificates auto-rotate |
+| **Auditability** | All auth events logged and traceable |
+| **SPIFFE-compatible** | Service identity follows SPIFFE standards |
+
+---
+
+## 2. Authentication Architecture Overview
+
+```mermaid
+graph TB
+    subgraph "External"
+        OPERATOR["Operator (CLI/Web)"]
+        AGENT_A["Agent A (Node 1)"]
+    end
+
+    subgraph "Narad Control Center"
+        API["API Gateway (gRPC + REST)"]
+        AUTH_SVC["Authentication Service"]
+        TOKEN_MGR["Token Manager"]
+        RBAC["RBAC Engine"]
+        CERT_MGR["Certificate Manager"]
+        AUDIT["Audit Logger"]
+    end
+
+    subgraph "External Services"
+        VAULT["HashiCorp Vault (Secrets & PKI)"]
+        LDAP["LDAP / AD (Optional)"]
+        OIDC["OIDC Provider (Optional SSO)"]
+    end
+
+    API --> AUTH_SVC
+    AUTH_SVC --> TOKEN_MGR
+    AUTH_SVC --> RBAC
+    AUTH_SVC --> CERT_MGR
+    AUTH_SVC --> AUDIT
+    CERT_MGR --> VAULT
+    AUTH_SVC -.->|"Optional"| LDAP
+    AUTH_SVC -.->|"Optional"| OIDC
+```
+
+---
+
+## 3. Authentication Methods
+
+### 3.1 Method Overview
+
+| Method | Use Case | Strength | Complexity |
+|---|---|---|---|
+| **mTLS** | Agent to Agent, Agent to NCC | Very High | Medium |
+| **JWT** | Agent to NCC API calls | High | Low |
+| **OAuth 2.0** | Operator (human) access | High | Medium |
+| **API Keys** | Automation, CI/CD pipelines | Medium | Low |
+| **X.509 Certificates** | Agent identity (SPIFFE) | Very High | High |
+| **LDAP / AD** | Operator authentication | Medium | Low |
+
+### 3.2 Authentication Flow Selection
+
+```mermaid
+flowchart TD
+    REQUEST[Incoming Request] --> SOURCE{Source Type?}
+    SOURCE -->|"Agent to NCC"| MTLS1[Validate mTLS Certificate]
+    SOURCE -->|"Agent to Agent"| MTLS2[Validate Peer mTLS Cert]
+    SOURCE -->|"Operator (Human)"| OAUTH[OAuth2 / OIDC Flow]
+    SOURCE -->|"CI/CD / Automation"| APIKEY[Validate API Key]
+    MTLS1 --> JWT[Issue JWT Token]
+    MTLS2 --> ACL[Check Service ACL]
+    OAUTH --> RBAC1[Check RBAC]
+    APIKEY --> ACL2[Check Key Permissions]
+```
+
+---
+
+## 4. mTLS Authentication
+
+### 4.1 Certificate Hierarchy
+
+```
+Root CA (offline, air-gapped)
+  Intermediate CA (online, Vault-managed)
+    Narad Agent Certificates
+      agent-{uuid}.narad.internal
+      agent-{uuid}.narad.internal
+    Narad Control Center Certificates
+      ncc-leader.narad.internal
+      ncc-follower-01.narad.internal
+    Narad API Gateway Certificate
+      api.narad.internal
+```
+
+### 4.2 Certificate Issuance Flow
+
+```mermaid
+sequenceDiagram
+    participant AGENT as New Agent
+    participant NCC as Control Center
+    participant VAULT as HashiCorp Vault
+
+    Note over AGENT: Bootstrap with bootstrap token
+    AGENT->>NCC: BootstrapRequest { agent_id, bootstrap_token, CSR, node_info }
+    NCC->>NCC: Validate bootstrap token
+    NCC->>VAULT: Sign CSR (Vault PKI engine)
+    VAULT->>NCC: Certificate + CA Chain
+    NCC->>NCC: Store cert mapping (agent_id to serial)
+    NCC->>AGENT: BootstrapResponse { certificate, ca_chain, identity, roles }
+    AGENT->>AGENT: Store cert in memory + disk cache
+    Note over AGENT: Ready for mTLS connections
+```
+
+### 4.3 Certificate Validation Chain
+
+```
+On incoming mTLS connection:
+1. Verify certificate chain to trusted Root CA
+2. Verify certificate is not expired
+3. Verify certificate is not revoked (OCSP stapling or CRL)
+4. Verify SAN contains expected SPIFFE ID
+5. Verify OU matches expected organization
+6. Verify certificate fingerprint against known agent registry
+7. (Optional) Verify certificate issued by specific Vault PKI role
+```
+
+### 4.4 Certificate Fields
+
+| Field | Value | Description |
+|---|---|---|
+| **Common Name (CN)** | `agent-{uuid}.narad.internal` | Agent hostname |
+| **Subject Alternative Name (SAN)** | `spiffe://narad.internal/agent/{uuid}` | SPIFFE identity URI |
+| **Organization (O)** | `Narad` | Organization name |
+| **Organizational Unit (OU)** | `agents` or `control-plane` | Role grouping |
+| **Key Usage** | `digitalSignature, keyEncipherment` | Certificate purpose |
+| **Extended Key Usage** | `TLS Web Client Auth, TLS Web Server Auth` | mTLS |
+| **Lifetime** | 24 hours (default), renewable | Short-lived |
+| **Serial Number** | Auto-generated by Vault | Unique identifier |
+| **Signature Algorithm** | `SHA-256 with RSA-4096` or `ECDSA P-384` | Cryptographic strength |
+
+### 4.5 TLS Configuration
+
+```yaml
+tls:
+  min_version: "1.3"
+  cipher_suites:
+    - TLS_AES_256_GCM_SHA384
+    - TLS_CHACHA20_POLY1305_SHA256
+  client_auth: REQUIRE_AND_VERIFY
+  trust_ca_file: /etc/narad/certs/ca-chain.pem
+  server_cert_file: /etc/narad/certs/agent-cert.pem
+  server_key_file: /etc/narad/certs/agent-key.pem
+  verify_hostname: true
+  ocsp_stapling: true
+  session_tickets: true
+  session_ticket_rotation_interval: 3600
+```
+
+---
+
+## 5. JWT Authentication
+
+### 5.1 Token Format
+
+```json
+{
+  "header": {
+    "alg": "RS256",
+    "typ": "JWT",
+    "kid": "narad-signing-key-2024-01"
+  },
+  "payload": {
+    "iss": "narad-control-center",
+    "sub": "spiffe://narad.internal/agent/node-uuid-1234",
+    "aud": ["narad-api", "narad-config"],
+    "exp": 1712345678,
+    "iat": 1712342078,
+    "nbf": 1712342078,
+    "jti": "unique-token-id-abc123",
+    "roles": ["agent", "data-plane"],
+    "permissions": [
+      "config:read",
+      "routes:read",
+      "heartbeat:write",
+      "metrics:write"
+    ],
+    "agent_id": "node-uuid-1234",
+    "datacenter": "us-east-1",
+    "namespace": "production"
+  },
+  "signature": "base64url-encoded-rsa-signature"
+}
+```
+
+### 5.2 Token Claims Reference
+
+| Claim | Type | Required | Description |
+|---|---|---|---|
+| `iss` | string | Yes | Issuer: `narad-control-center` |
+| `sub` | string | Yes | Subject: SPIFFE ID of the agent |
+| `aud` | [string] | Yes | Audience: authorized API services |
+| `exp` | int64 | Yes | Expiration (Unix timestamp) |
+| `iat` | int64 | Yes | Issued At (Unix timestamp) |
+| `nbf` | int64 | No | Not Before (Unix timestamp) |
+| `jti` | string | Yes | Unique token ID (for revocation) |
+| `roles` | [string] | Yes | Assigned roles |
+| `permissions` | [string] | Yes | Fine-grained permissions |
+| `agent_id` | string | Yes | Agent UUID |
+| `datacenter` | string | No | Agent datacenter |
+| `namespace` | string | No | Logical namespace |
+
+### 5.3 Token Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> ISSUED: Bootstrap / Login
+    ISSUED --> ACTIVE: Validated by NCC
+    ACTIVE --> ACTIVE: In use (API calls)
+    ACTIVE --> EXPIRING_SOON: Within 5 min of exp
+    EXPIRING_SOON --> REFRESHING: Agent requests refresh
+    REFRESHING --> ACTIVE: New token issued
+    ACTIVE --> REVOKED: Manual revocation
+    ACTIVE --> EXPIRED: exp time passed
+    EXPIRED --> [*]
+    REVOKED --> [*]
+```
+
+### 5.4 Token Refresh Flow
+
+```mermaid
+sequenceDiagram
+    participant AGENT as Agent
+    participant NCC as Control Center
+
+    Note over AGENT: Token expires in 5 minutes
+    AGENT->>NCC: RefreshTokenRequest { old_token_jti, agent_id }
+    NCC->>NCC: Validate old token is still valid
+    NCC->>NCC: Revoke old token
+    NCC->>NCC: Issue new token with extended expiry
+    NCC->>AGENT: RefreshTokenResponse { new_token, new_expiry }
+    AGENT->>AGENT: Replace cached token
+```
+
+### 5.5 Token Parameters
+
+| Parameter | Value | Description |
+|---|---|---|
+| Token Lifetime | 60 minutes | Standard token TTL |
+| Refresh Window | 5 minutes | Window before expiry to allow refresh |
+| Max Refreshes | 24 | Maximum refresh cycles (24 hours total) |
+| Signing Algorithm | RS256 (RSA 2048+) | Asymmetric signing |
+| Signing Key Rotation | 7 days | Signing key rotation period |
+
+---
+
+## 6. OAuth 2.0 Authentication
+
+### 6.1 OAuth Flow (Operator Access)
+
+```mermaid
+sequenceDiagram
+    participant OP as Operator (Browser)
+    participant API as Narad API Gateway
+    participant AUTH as Auth Service
+    participant OIDC as OIDC Provider (Okta/Google)
+
+    OP->>API: GET /api/v1/dashboard
+    API->>OP: HTTP 302 → OIDC Provider
+    OP->>OIDC: Login (username/password/MFA)
+    OIDC->>OP: Authorization Code
+    OP->>API: GET /oauth/callback?code=XYZ
+    API->>AUTH: Exchange code for tokens
+    AUTH->>OIDC: Token Request (code + client_secret)
+    OIDC->>AUTH: { access_token, id_token, refresh_token }
+    AUTH->>AUTH: Validate id_token; extract user claims
+    AUTH->>AUTH: Map OIDC groups to Narad roles
+    AUTH->>API: Narad session token (JWT)
+    API->>OP: Set-Cookie: narad_session + Redirect to dashboard
+    OP->>API: GET /api/v1/dashboard (with session cookie)
+```
+
+### 6.2 OIDC Provider Configuration
+
+```yaml
+oauth2:
+  providers:
+    - name: corporate-okta
+      issuer_url: https://company.okta.com
+      client_id: narad-dashboard
+      client_secret: ${OKTA_CLIENT_SECRET}
+      redirect_uri: https://narad.internal/oauth/callback
+      scopes:
+        - openid
+        - profile
+        - email
+        - groups
+      claim_mappings:
+        email: email
+        name: name
+        groups: groups
+      role_mappings:
+        - group: narad-admins
+          role: admin
+        - group: narad-operators
+          role: operator
+        - group: narad-viewers
+          role: viewer
+```
+
+---
+
+## 7. API Key Authentication
+
+### 7.1 API Key Format
+
+```
+narad_key_v1_<base64url(32_random_bytes)>_<base64url(hmac_signature)>
+
+Example:
+narad_key_v1_8kFz3pQr7mNxW2bH5tY9cL4aV6nD1jR0_3fG8hJ2kM5pQ7tW4xZ1cV6bN9m
+```
+
+### 7.2 API Key Properties
+
+| Property | Value |
+|---|---|
+| Prefix | `narad_key_v1_` |
+| Random entropy | 32 bytes (256 bits) |
+| Signature | HMAC-SHA256(key_id, secret + random) |
+| Lifetime | Configurable (default: 90 days) |
+| Rotation | Can be rotated without downtime |
+| Scoping | Bound to specific permissions |
+
+### 7.3 API Key Validation
+
+```
+1. Extract key from Authorization: Bearer narad_key_v1_... header
+2. Split key into parts: version, random_bytes, signature
+3. Lookup key by HMAC of random_bytes in database
+4. Verify stored HMAC signature matches
+5. Check key is not expired
+6. Check key is not revoked
+7. Extract key's permission set
+8. Verify request's required permission is in key's set
+```
+
+---
+
+## 8. Role-Based Access Control (RBAC)
+
+### 8.1 Predefined Roles
+
+| Role | Scope | Permissions |
+|---|---|---|
+| **admin** | Global | Full access to all resources |
+| **operator** | Global | Manage agents, routes, configs; view-only on secrets |
+| **viewer** | Global | Read-only access to all resources |
+| **agent** | Own agent only | Heartbeat, config pull, metrics push |
+| **service-owner** | Own services | Manage routes and configs for owned services |
+| **ci-cd** | Limited | Deploy services, update configs, rotate keys |
+| **auditor** | Global | Read-only + access to audit logs |
+
+### 8.2 Permission Model
+
+```
+Permission format: {resource}:{action}
+
+Resources:
+  - agents         (manage node agents)
+  - services       (manage registered services)
+  - routes         (manage routing configuration)
+  - configs        (manage system configuration)
+  - certificates   (manage TLS certificates)
+  - secrets        (manage stored secrets via Vault)
+  - metrics        (access metrics and dashboards)
+  - audit_logs     (access audit trail)
+  - clusters       (manage NCC cluster settings)
+
+Actions:
+  - read           (view resource)
+  - write          (create/modify resource)
+  - delete         (remove resource)
+  - admin          (full control)
+  - execute        (trigger actions, e.g., restart agent)
+```
+
+### 8.3 Role Definition (YAML)
+
+```yaml
+roles:
+  admin:
+    description: "Full system administrator"
+    permissions:
+      - "*:*"  # Wildcard: all resources, all actions
+
+  operator:
+    description: "Cluster operator"
+    permissions:
+      - "agents:read"
+      - "agents:write"
+      - "agents:execute"
+      - "services:read"
+      - "services:write"
+      - "routes:read"
+      - "routes:write"
+      - "configs:read"
+      - "certificates:read"
+      - "metrics:read"
+
+  agent:
+    description: "Narad agent (machine identity)"
+    permissions:
+      - "configs:read"
+      - "routes:read"
+      - "heartbeat:write"
+      - "metrics:write"
+      - "certificates:read"
+      constraints:
+        - field: agent_id
+          operator: equals
+          value: "${caller.agent_id}"  # Only own config
+```
+
+### 8.4 RBAC Enforcement
+
+```mermaid
+flowchart TD
+    REQ[API Request] --> EXTRACT[Extract Identity from Token/Cert]
+    EXTRACT --> LOAD[Load Roles for Identity]
+    LOAD --> CHECK{Has Required Permission?}
+    CHECK -->|Yes| ALLOW[Allow Request]
+    CHECK -->|No| CHECK_OVERRIDE{Admin Override?}
+    CHECK_OVERRIDE -->|Yes| ALLOW
+    CHECK_OVERRIDE -->|No| DENY[Deny: 403 Forbidden]
+    ALLOW --> AUDIT[Log: authz_allow]
+    DENY --> AUDIT2[Log: authz_deny]
+```
+
+---
+
+## 9. Service Identity (SPIFFE-Style)
+
+### 9.1 SPIFFE ID Format
+
+```
+spiffe://{trust_domain}/{workload_type}/{workload_id}
+
+Examples:
+  spiffe://narad.internal/agent/node-uuid-abc123
+  spiffe://narad.internal/service/billing-api
+  spiffe://narad.internal/control-plane/ncc-leader
+```
+
+### 9.2 Identity Document (SVID)
+
+```json
+{
+  "spiffe_id": "spiffe://narad.internal/agent/node-uuid-abc123",
+  "x509_svid": "<PEM-encoded X.509 certificate>",
+  "x509_svid_key": "<PEM-encoded private key>",
+  "bundle": "<PEM-encoded trust bundle>",
+  "expires_at": "2024-04-06T12:00:00Z",
+  "federated_with": ["narad.internal", "external.org"]
+}
+```
+
+### 9.3 Identity Bootstrap
+
+```
+Agent Bootstrap Process:
+  1. Agent reads bootstrap token from /etc/narad/bootstrap.token
+  2. Agent generates RSA 4096 or ECDSA P-384 key pair
+  3. Agent creates PKCS#10 CSR with SPIFFE ID in SAN
+  4. Agent calls NCC Bootstrap endpoint with CSR + bootstrap token
+  5. NCC validates bootstrap token
+  6. NCC requests Vault to sign the CSR
+  7. NCC returns signed SVID to agent
+  8. Agent stores SVID in memory and encrypted on disk
+  9. Agent destroys bootstrap token (one-time use)
+```
+
+---
+
+## 10. Certificate Management Integration with Vault
+
+### 10.1 Vault PKI Setup
+
+```hcl
+# Vault PKI secrets engine configuration
+resource "vault_mount" "pki" {
+  path        = "narad-pki"
+  type        = "pki"
+  description = "Narad internal PKI"
+}
+
+resource "vault_pki_secret_backend_root_cert" "root" {
+  backend = vault_mount.pki.path
+  type    = "internal"
+  common_name = "Narad Root CA"
+  ttl         = "87600h"  # 10 years
+  key_type    = "ec"
+  key_bits    = "384"
+}
+
+resource "vault_pki_secret_backend_role" "agent" {
+  backend = vault_mount.pki.path
+  name    = "narad-agent"
+  allowed_domains    = ["narad.internal"]
+  allow_subdomains   = true
+  allow_bare_domains = true
+  max_ttl            = "24h"
+  key_type           = "ec"
+  key_bits           = "256"
+  require_cn         = true
+  allowed_uri_sans   = ["spiffe://narad.internal/agent/*"]
+  server_flag        = true
+  client_flag        = true
+}
+```
+
+### 10.2 Certificate Renewal Flow
+
+```mermaid
+sequenceDiagram
+    participant AGENT as Agent
+    participant NCC as Control Center
+    participant VAULT as Vault PKI
+
+    Note over AGENT: Certificate expires in 4 hours
+
+    AGENT->>AGENT: Generate new key pair
+    AGENT->>AGENT: Create CSR with same SPIFFE ID
+    AGENT->>NCC: RenewCertificate(agent_id, csr, current_cert)
+    NCC->>NCC: Validate agent identity via current cert
+    NCC->>NCC: Verify current cert not expired
+    NCC->>VAULT: Sign CSR with narad-agent role
+    VAULT->>NCC: New certificate (24h TTL)
+    NCC->>NCC: Record new cert serial; mark old for revocation
+    NCC->>AGENT: { new_certificate, ca_chain }
+    AGENT->>AGENT: Atomic swap: replace cert + key
+    AGENT->>AGENT: Close TLS sessions gracefully via session tickets
+```
+
+### 10.3 Certificate Revocation
+
+```
+Revocation Triggers:
+  1. Agent deregistration (normal)
+  2. Security incident (compromised agent)
+  3. Certificate misuse detected
+  4. Administrative action
+
+Revocation Process:
+  1. NCC marks certificate as REVOKED in database
+  2. NCC calls Vault: vault write narad-pki/revoke serial_number=XYZ
+  3. Vault updates CRL (Certificate Revocation List)
+  4. NCC pushes revocation event to all agents via event bus
+  5. Agents update their local CRL cache
+  6. Existing TLS sessions using revoked cert are terminated
+```
+
+---
+
+## 11. Authentication Failure Handling
+
+### 11.1 Failure Scenarios and Responses
+
+| Failure | HTTP Code | gRPC Code | Response |
+|---|---|---|---|
+| Missing credentials | 401 | `UNAUTHENTICATED` | `{"error": "missing auth", "auth_methods": ["mTLS", "JWT", "OAuth"]}` |
+| Invalid certificate | 401 | `UNAUTHENTICATED` | `{"error": "certificate invalid", "reason": "expired/self-signed/unknown CA"}` |
+| Expired token | 401 | `UNAUTHENTICATED` | `{"error": "token expired", "refresh_url": "/auth/refresh"}` |
+| Revoked token | 401 | `UNAUTHENTICATED` | `{"error": "token revoked"}` |
+| Insufficient permissions | 403 | `PERMISSION_DENIED` | `{"error": "forbidden", "required_permission": "routes:write"}` |
+| Rate limit exceeded | 429 | `RESOURCE_EXHAUSTED` | `{"error": "rate limited", "retry_after_ms": 5000}` |
+| Bootstrap token already used | 401 | `UNAUTHENTICATED` | `{"error": "bootstrap token already consumed"}` |
+| Unknown agent | 401 | `UNAUTHENTICATED` | `{"error": "unknown agent", "action": "bootstrap first"}` |
+
+### 11.2 Brute Force Protection
+
+```
+Per-source rate limiting:
+  - Max 5 failed auth attempts per minute (per IP / agent_id)
+  - After 5 failures: 60-second lockout
+  - After 15 failures in 5 minutes: 15-minute lockout
+  - Lockout is IP-based for OAuth; certificate-based for mTLS
+  - Lockout logged and alerted
+```
+
+---
+
+## 12. Audit Logging for Auth Events
+
+### 12.1 Audit Event Schema
+
+```json
+{
+  "event_id": "audit-ev-20240405-001234",
+  "timestamp": "2024-04-05T12:00:00.123Z",
+  "event_type": "auth.login",
+  "outcome": "success",
+  "subject": {
+    "type": "agent",
+    "id": "spiffe://narad.internal/agent/node-uuid-abc",
+    "ip_address": "10.0.1.50"
+  },
+  "action": {
+    "method": "mTLS",
+    "resource": "/api/v1/config/routes",
+    "http_method": "GET"
+  },
+  "context": {
+    "user_agent": "narad-agent/1.2.3",
+    "tls_version": "TLSv1.3",
+    "cipher_suite": "TLS_AES_256_GCM_SHA384",
+    "request_id": "req-abc-123",
+    "trace_id": "trace-def-456"
+  },
+  "result": {
+    "status_code": 200,
+    "latency_ms": 12,
+    "roles": ["agent"],
+    "permissions_checked": ["config:read"]
+  }
+}
+```
+
+### 12.2 Audited Events
+
+| Event Type | Description | Logged Fields |
+|---|---|---|
+| `auth.login` | Successful authentication | method, subject, roles |
+| `auth.login_failed` | Failed authentication | method, reason, subject_ip |
+| `auth.logout` | Explicit logout | session_duration |
+| `auth.token_refresh` | Token refreshed successfully | old_jti, new_jti |
+| `auth.token_expired` | Token expired naturally | jti, age |
+| `auth.token_revoked` | Token manually revoked | jti, revoked_by |
+| `auth.cert_issued` | New certificate issued | serial, agent_id, ttl |
+| `auth.cert_renewed` | Certificate renewed | old_serial, new_serial |
+| `auth.cert_revoked` | Certificate revoked | serial, reason |
+| `authz.denied` | Authorization denied | required_perm, subject_roles |
+| `auth.rate_limited` | Rate limit triggered | source, attempt_count |
+| `auth.bootstrap` | Agent bootstrapped | agent_id, node_info |
+
+### 12.3 Retention Policy
+
+| Audit Category | Retention |
+|---|---|
+| Authentication events | 90 days (hot), 1 year (cold) |
+| Authorization events | 90 days (hot), 1 year (cold) |
+| Certificate lifecycle | 3 years (compliance) |
+| Security alerts | 2 years (compliance) |

@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0-rc2",
+  "installMode": "full",
+  "installPath": "C:\\Program Files\\Narad",
+  "database": {
+    "host": "localhost",
+    "port": 2022,
+    "name": "narad",
+    "user": "narad",
+    "password": ""
+  },
+  "agent": {
+    "organization": "Default",
+    "environment": "Production",
+    "site": "Primary",
+    "name": "narad-agent-01"
+  },
+  "network": {
+    "apiPort": 8080,
+    "enableHTTPS": false,
+    "hostname": "localhost"
+  },
+  "ai": {
+    "provider": "deepseek",
+    "apiKey": ""
+  },
+  "services": {
+    "ncc": true,
+    "agent": true,
+    "dashboard": true
+  },
+  "monitoring": {
+    "prometheus": true,
+    "grafana": false,
+    "telemetry": true
+  },
+  "silent": true,
+  "autoStart": true,
+  "createDesktopShortcut": true
+}
