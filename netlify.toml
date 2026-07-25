@@ -1,6 +1,0 @@
-[build]
-  command = "cd website-react && npm install && npm run build"
-  publish = "website-react/dist"
-
-[build.environment]
-  NODE_VERSION = "18"
