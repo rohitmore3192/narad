@@ -37,6 +37,7 @@ services:
     ports:
       - "9099:9099"
     environment:
+      NARAD_SERVER_PORT: "9099"
       NARAD_DB_HOST: postgres
       NARAD_REDIS_HOST: redis
       NARAD_NATS_URL: nats://nats:4222

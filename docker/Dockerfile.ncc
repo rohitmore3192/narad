@@ -8,5 +8,5 @@ RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /ncc ./cmd/ncc
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates
 COPY --from=builder /ncc /usr/local/bin/ncc
-EXPOSE 8080
+EXPOSE 9099
 ENTRYPOINT ["ncc"]

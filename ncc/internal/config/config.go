@@ -75,7 +75,7 @@ func Load() (*Config, error) {
 	cfg := &Config{
 		Server: ServerConfig{
 			Host:            getEnv("NARAD_SERVER_HOST", "0.0.0.0"),
-			Port:            getEnvInt("NARAD_SERVER_PORT", 8080),
+			Port:            getEnvInt("NARAD_SERVER_PORT", 9099),
 			ReadTimeout:     getEnvDuration("NARAD_SERVER_READ_TIMEOUT", 30*time.Second),
 			WriteTimeout:    getEnvDuration("NARAD_SERVER_WRITE_TIMEOUT", 30*time.Second),
 			IdleTimeout:     getEnvDuration("NARAD_SERVER_IDLE_TIMEOUT", 120*time.Second),
