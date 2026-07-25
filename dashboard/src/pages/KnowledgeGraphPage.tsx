@@ -4,7 +4,7 @@ import {
   GitBranch, Search, AlertTriangle
 } from 'lucide-react'
 
-const BASE = 'http://localhost:8080/api/v2/graph'
+const BASE = 'http://localhost:9099/api/v2/graph'
 
 async function fetchJSON(path: string) {
   const token = localStorage.getItem('narad_token')

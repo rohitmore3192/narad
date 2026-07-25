@@ -6,7 +6,7 @@ import {
   Database, Activity, Globe, Box, MessageCircle
 } from 'lucide-react'
 
-const BASE = 'http://localhost:8080/api/v2/marketplace'
+const BASE = 'http://localhost:9099/api/v2/marketplace'
 
 async function fetchJSON(path: string, opts?: RequestInit) {
   const token = localStorage.getItem('narad_token')

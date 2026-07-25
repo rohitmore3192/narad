@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {   Shield, Scan, AlertTriangle, CheckCircle, XCircle, FileSearch, Lock, Archive } from 'lucide-react'
 
-const BASE = 'http://localhost:8080/api/v2/guardian'
+const BASE = 'http://localhost:9099/api/v2/guardian'
 
 async function fetchJSON(path: string, opts?: RequestInit) {
   const token = localStorage.getItem('narad_token')

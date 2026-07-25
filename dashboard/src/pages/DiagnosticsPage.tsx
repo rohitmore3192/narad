@@ -49,7 +49,7 @@ export function DiagnosticsPage() {
     catch { results.push({ name: 'AI Provider', icon: BrainCircuit, pass: null, detail: 'Using local fallback' }) }
 
     // Security
-    try { const r = await fetch('http://localhost:8080/api/v1/health'); const h = r.headers; results.push({ name: 'Security Headers', icon: Shield, pass: !!h.get('content-type'), detail: 'API accessible' }) }
+    try { const r = await fetch('http://localhost:9099/api/v1/health'); const h = r.headers; results.push({ name: 'Security Headers', icon: Shield, pass: !!h.get('content-type'), detail: 'API accessible' }) }
     catch { results.push({ name: 'Security Headers', icon: Shield, pass: false, detail: 'API unreachable' }) }
 
     setChecks(results); setRunning(false)

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Narad Smoke Tests — Run against running NCC instance
-# Usage: bash scripts/smoke-test.sh [http://localhost:8080]
+# Usage: bash scripts/smoke-test.sh [http://localhost:9099]
 
-BASE="${1:-http://localhost:8080}/api/v1"
+BASE="${1:-http://localhost:9099}/api/v1"
 PASS=0; FAIL=0
 green() { echo -e "\033[32mPASS\033[0m $1"; ((PASS++)); }
 red() { echo -e "\033[31mFAIL\033[0m $1 — $2"; ((FAIL++)); }

@@ -18,7 +18,7 @@ services:
       NARAD_LOG_FORMAT: json
       NARAD_RATE_LIMIT: "300"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:9099/api/v1/health"]
       interval: 30s
       timeout: 10s
       retries: 3

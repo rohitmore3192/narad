@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {   Zap, Play, Square, RefreshCw, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
 
-const BASE = 'http://localhost:8080/api/v2/automation'
+const BASE = 'http://localhost:9099/api/v2/automation'
 
 async function fetchJSON(path: string, opts?: RequestInit) {
   const token = localStorage.getItem('narad_token')

@@ -9,7 +9,7 @@ import (
 func main() {
 	nccURL := os.Getenv("NARAD_NCC_URL")
 	if nccURL == "" {
-		nccURL = "http://localhost:8080"
+		nccURL = "http://localhost:9099"
 	}
 
 	nccToken := os.Getenv("NARAD_NCC_TOKEN")

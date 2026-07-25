@@ -35,7 +35,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.ncc
     ports:
-      - "8080:8080"
+      - "9099:9099"
     environment:
       NARAD_DB_HOST: postgres
       NARAD_REDIS_HOST: redis

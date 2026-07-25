@@ -45,7 +45,7 @@ Write-Host "✓ Narad downloaded" -ForegroundColor Green
 if (-not (Test-Path .env)) {
     $jwtSecret = -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 64 | ForEach-Object {[char]$_})
 @"
-NARAD_SERVER_PORT=8080
+NARAD_SERVER_port: 9099
 NARAD_DB_HOST=postgres
 NARAD_DB_NAME=narad
 NARAD_DB_USER=narad
@@ -71,12 +71,12 @@ Start-Sleep -Seconds 8
 
 # ─── Verify ─────────────────────────────────────
 try {
-    $health = Invoke-RestMethod -Uri "http://localhost:8080/api/v1/health" -Method Get -TimeoutSec 5
+    $health = Invoke-RestMethod -Uri "http://localhost:9099/api/v1/health" -Method Get -TimeoutSec 5
     Write-Host ""
     Write-Host "╔══════════════════════════════════════════╗" -ForegroundColor Green
     Write-Host "║  ✓ Narad Engine is running!              ║" -ForegroundColor Green
     Write-Host "║                                          ║" -ForegroundColor Green
-    Write-Host "║  Dashboard:  http://localhost:8080       ║" -ForegroundColor Green
+    Write-Host "║  Dashboard:  http://localhost:9099       ║" -ForegroundColor Green
     Write-Host "║  Default login: admin@narad.ai           ║" -ForegroundColor Green
     Write-Host "║  Password: admin123                      ║" -ForegroundColor Green
     Write-Host "║                                          ║" -ForegroundColor Green
@@ -86,5 +86,5 @@ try {
 } catch {
     Write-Host ""
     Write-Host "⚠ Services starting. Check: docker compose ps" -ForegroundColor Yellow
-    Write-Host "  Dashboard: http://localhost:8080" -ForegroundColor Yellow
+    Write-Host "  Dashboard: http://localhost:9099" -ForegroundColor Yellow
 }

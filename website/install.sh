@@ -39,7 +39,7 @@ echo "✓ Narad downloaded"
 # ─── Configure ──────────────────────────────────
 if [ ! -f .env ]; then
     cat > .env << 'EOF'
-NARAD_SERVER_PORT=8080
+NARAD_SERVER_port: 9099
 NARAD_DB_HOST=postgres
 NARAD_DB_NAME=narad
 NARAD_DB_USER=narad
@@ -64,12 +64,12 @@ echo "Waiting for services to be ready..."
 sleep 5
 
 # ─── Verify ─────────────────────────────────────
-if curl -s http://localhost:8080/api/v1/health > /dev/null 2>&1; then
+if curl -s http://localhost:9099/api/v1/health > /dev/null 2>&1; then
     echo ""
     echo "╔══════════════════════════════════════════╗"
     echo "║  ✓ Narad Engine is running!              ║"
     echo "║                                          ║"
-    echo "║  Dashboard:  http://localhost:8080       ║"
+    echo "║  Dashboard:  http://localhost:9099       ║"
     echo "║  Default login: admin@narad.ai           ║"
     echo "║  Password: admin123                      ║"
     echo "║                                          ║"
@@ -79,5 +79,5 @@ if curl -s http://localhost:8080/api/v1/health > /dev/null 2>&1; then
 else
     echo ""
     echo "⚠ Services starting. Check status: docker compose ps"
-    echo "  Dashboard: http://localhost:8080"
+    echo "  Dashboard: http://localhost:9099"
 fi

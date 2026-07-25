@@ -7,7 +7,7 @@ import {
   ChevronRight, Activity
 } from 'lucide-react'
 
-const BASE = 'http://localhost:8080/api/v2/blueprints'
+const BASE = 'http://localhost:9099/api/v2/blueprints'
 
 async function fetchJSON(path: string, opts?: RequestInit) {
   const token = localStorage.getItem('narad_token')
