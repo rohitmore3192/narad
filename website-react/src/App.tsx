@@ -332,6 +332,98 @@ function LandingPage({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => 
         </div>
       </section>
 
+      {/* ====== AUTO-DETECTION FLOW ====== */}
+      <section className="py-32 bg-[#0A0E13] overflow-hidden">
+        <div className="max-w-6xl mx-auto px-8 text-center">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-16">
+            <div className="text-xs font-bold uppercase tracking-[0.3em] text-green-400 mb-6">Auto-Detection</div>
+            <h2 className="text-[clamp(32px,4vw,48px)] font-black tracking-[-2px] mb-4">Drop a project. Narad knows what it is.</h2>
+            <p className="text-gray-500 text-lg max-w-2xl mx-auto">No configuration needed. Narad scans your project files and instantly detects the runtime, framework, database, and hosting requirements.</p>
+          </motion.div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-16">
+            {[
+              { file: 'package.json', runtime: 'Node.js', icon: '📦', color: 'text-green-400', bg: 'bg-green-500/5 border-green-500/20' },
+              { file: '.csproj', runtime: '.NET', icon: '🟣', color: 'text-purple-400', bg: 'bg-purple-500/5 border-purple-500/20' },
+              { file: 'requirements.txt', runtime: 'Python', icon: '🐍', color: 'text-yellow-400', bg: 'bg-yellow-500/5 border-yellow-500/20' },
+              { file: 'pom.xml', runtime: 'Java', icon: '☕', color: 'text-orange-400', bg: 'bg-orange-500/5 border-orange-500/20' },
+              { file: 'go.mod', runtime: 'Go', icon: '🔵', color: 'text-cyan-400', bg: 'bg-cyan-500/5 border-cyan-500/20' },
+              { file: 'Cargo.toml', runtime: 'Rust', icon: '🦀', color: 'text-amber-400', bg: 'bg-amber-500/5 border-amber-500/20' },
+              { file: 'composer.json', runtime: 'PHP', icon: '🐘', color: 'text-indigo-400', bg: 'bg-indigo-500/5 border-indigo-500/20' },
+              { file: 'Dockerfile', runtime: 'Docker', icon: '🐳', color: 'text-blue-400', bg: 'bg-blue-500/5 border-blue-500/20' },
+              { file: 'vite.config.ts', runtime: 'React Vite', icon: '⚡', color: 'text-pink-400', bg: 'bg-pink-500/5 border-pink-500/20' },
+              { file: 'next.config.js', runtime: 'Next.js', icon: '▲', color: 'text-gray-200', bg: 'bg-gray-500/5 border-gray-500/20' },
+              { file: 'nuxt.config.ts', runtime: 'Vue.js', icon: '💚', color: 'text-emerald-400', bg: 'bg-emerald-500/5 border-emerald-500/20' },
+              { file: 'angular.json', runtime: 'Angular', icon: '🔴', color: 'text-red-400', bg: 'bg-red-500/5 border-red-500/20' },
+            ].map((tech, i) => (
+              <motion.div key={tech.file} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: i*0.06 }} whileHover={{ y: -3, scale: 1.05 }}
+                className={`${tech.bg} border rounded-2xl p-5 text-center transition-all cursor-default`}>
+                <div className="text-2xl mb-2">{tech.icon}</div>
+                <div className={`text-xs font-bold ${tech.color} mb-1`}>{tech.file}</div>
+                <div className={`text-sm font-semibold ${tech.color}`}>→ {tech.runtime}</div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-center gap-4 flex-wrap">
+            {['Detect Project','Identify Runtime','Find Framework','Detect Database','Determine Hosting','Auto-Configure','Register with NCC'].map((step, i) => (
+              <motion.div key={step} initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i*0.12 }} className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold text-xs">{i+1}</div>
+                <span className="text-sm text-gray-300 font-medium">{step}</span>
+                {i < 6 && <span className="text-gray-600 text-lg">→</span>}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ====== TECH MATRIX ====== */}
+      <section className="py-32">
+        <div className="max-w-6xl mx-auto px-8">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-16">
+            <div className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400 mb-6">Enterprise Ready</div>
+            <h2 className="text-[clamp(32px,4vw,48px)] font-black tracking-[-2px] mb-4">Every technology. One platform.</h2>
+            <p className="text-gray-500 text-lg max-w-2xl mx-auto">Narad supports the entire modern stack — from legacy .NET Framework to bleeding-edge Rust. One agent. One dashboard. Every runtime.</p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { t:'Languages & Frameworks', items: ['C# / .NET Framework','ASP.NET Core (.NET 6–9)','Node.js / Express','React / React Vite','Next.js / Angular','Vue.js / Svelte','Python / Flask / Django','Java / Spring Boot','Go / Gin / Fiber','Rust / Actix','PHP / Laravel','TypeScript / JavaScript'], c:'border-blue-500/20 bg-blue-500/5' },
+              { t:'Runtime Managers', items: ['PM2 (Node.js)','IIS (.NET)','Windows Services','systemd (Linux)','Docker / Containerd','Kestrel (ASP.NET)','Gunicorn (Python)','Tomcat (Java)','Kubernetes (future)'], c:'border-purple-500/20 bg-purple-500/5' },
+              { t:'Databases & Messaging', items: ['PostgreSQL','MySQL / MariaDB','SQL Server','Redis','MongoDB','Elasticsearch','RabbitMQ','Apache Kafka','NATS','SQLite'], c:'border-green-500/20 bg-green-500/5' },
+              { t:'Web & Networking', items: ['IIS / Traefik','HAProxy / Apache','NGINX','Cloudflare Tunnel','WireGuard','SSH Tunnels','FRP','WebSocket','TCP / UDP','HTTP/2 / gRPC'], c:'border-cyan-500/20 bg-cyan-500/5' },
+            ].map((col, i) => (
+              <motion.div key={col.t} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: i*0.15 }} whileHover={{ y: -2 }}
+                className={`${col.c} border rounded-2xl p-6 transition-all`}>
+                <h3 className="text-white font-bold text-sm mb-4">{col.t}</h3>
+                <ul className="space-y-1.5">
+                  {col.items.map(item => (
+                    <li key={item} className="text-xs text-gray-400 flex items-center gap-2">
+                      <span className="w-1 h-1 rounded-full bg-current opacity-40 shrink-0" />{item}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+            className="mt-10 text-center grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+            {[
+              { l:'Windows Server', c:'text-blue-400' },{ l:'Ubuntu / Debian', c:'text-orange-400' },
+              { l:'RHEL / Rocky Linux', c:'text-red-400' },{ l:'Oracle Linux', c:'text-red-500' },
+              { l:'Windows 10/11', c:'text-blue-300' },{ l:'Docker Engine', c:'text-cyan-400' },
+              { l:'Kubernetes', c:'text-sky-400' },{ l:'Cloud (AWS/GCP/Azure)', c:'text-amber-400' },
+            ].map(os => (
+              <motion.div key={os.l} whileHover={{ scale:1.05 }}
+                className={`bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3 text-sm font-medium ${os.c} cursor-default`}>{os.l}</motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
       {/* ====== LIVE GRAPH ====== */}
       <section className="py-32">
         <div className="max-w-6xl mx-auto px-8">
