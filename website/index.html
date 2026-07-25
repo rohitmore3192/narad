@@ -1,99 +1,342 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Narad — Enterprise Infrastructure Operating System</title>
-<meta name="description" content="Connect, manage, and secure your entire infrastructure from one dashboard. PM2, IIS, Docker, servers, tunnels, and AI-powered operations.">
+<meta name="description" content="Connect, monitor, and manage your entire infrastructure from a single dashboard. PM2, IIS, Docker, WireGuard tunnels, and AI-powered operations. Self-hosted. Open source.">
+<meta name="theme-color" content="#0B1220">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0B1220; color: #e2e8f0; line-height: 1.6; }
-  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-  nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-  nav .logo { font-size: 20px; font-weight: 700; color: #fff; }
-  nav .logo span { background: linear-gradient(135deg, #3B82F6, #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  nav a { color: #94a3b8; text-decoration: none; margin-left: 24px; font-size: 14px; }
-  nav a:hover { color: #fff; }
-  .hero { padding: 100px 0 80px; text-align: center; }
-  .hero h1 { font-size: 56px; font-weight: 800; letter-spacing: -2px; margin-bottom: 20px; background: linear-gradient(135deg, #3B82F6, #8B5CF6, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .hero p { font-size: 20px; color: #94a3b8; max-width: 700px; margin: 0 auto 40px; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px; border-radius: 12px; font-size: 16px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
-  .btn-primary { background: linear-gradient(135deg, #3B82F6, #8B5CF6); color: #fff; }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.3); }
-  .btn-secondary { background: rgba(255,255,255,0.05); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); margin-left: 12px; }
-  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
-  .features { padding: 80px 0; }
-  .features h2 { font-size: 36px; text-align: center; margin-bottom: 60px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 32px; transition: 0.2s; }
-  .card:hover { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.03); }
-  .card .icon { font-size: 28px; margin-bottom: 16px; }
-  .card h3 { font-size: 18px; margin-bottom: 8px; color: #fff; }
-  .card p { font-size: 14px; color: #94a3b8; }
-  .install { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 40px; margin: 40px 0; text-align: center; }
-  .install h2 { font-size: 28px; margin-bottom: 16px; }
-  .install code { display: block; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 16px 24px; font-size: 14px; color: #22c55e; margin: 16px auto; max-width: 600px; text-align: left; word-break: break-all; font-family: 'JetBrains Mono', monospace; }
-  .footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 0; text-align: center; color: #64748b; font-size: 14px; margin-top: 80px; }
-  .footer a { color: #94a3b8; }
+  :root {
+    --bg-primary: #0B1220;
+    --bg-secondary: #111827;
+    --bg-card: rgba(17, 24, 39, 0.6);
+    --border: rgba(255,255,255,0.06);
+    --border-hover: rgba(59,130,246,0.3);
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-blue: #3B82F6;
+    --accent-purple: #8B5CF6;
+    --accent-cyan: #06B6D4;
+    --accent-green: #22C55E;
+    --gradient-primary: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 50%, #06B6D4 100%);
+    --gradient-hero: linear-gradient(135deg, #1E3A5F 0%, #0B1220 40%, #1E1B4B 100%);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+    --shadow-glow: 0 0 40px rgba(59,130,246,0.15);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  /* Navigation */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(11,18,32,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 64px; max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .nav-logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: #fff; text-decoration: none; }
+  .nav-logo-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-link { color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius-sm); transition: var(--transition); cursor: pointer; }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .nav-cta { background: var(--accent-blue); color: #fff !important; }
+  .nav-cta:hover { background: #2563EB !important; transform: translateY(-1px); }
+
+  /* Hero */
+  .hero { padding: 160px 0 120px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -50%; left: -20%; width: 140%; height: 200%; background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 50%, rgba(139,92,246,0.06) 0%, transparent 50%), radial-gradient(ellipse at 20% 50%, rgba(6,182,212,0.04) 0%, transparent 50%); pointer-events: none; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 999px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); color: var(--accent-blue); font-size: 13px; font-weight: 500; margin-bottom: 24px; position: relative; }
+  .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 900; letter-spacing: -2.5px; line-height: 1.05; margin-bottom: 24px; position: relative; }
+  .hero h1 span { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { font-size: clamp(16px, 2vw, 20px); color: var(--text-secondary); max-width: 650px; margin: 0 auto 48px; position: relative; }
+  .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: var(--radius-md); font-size: 15px; font-weight: 600; text-decoration: none; transition: var(--transition); cursor: pointer; border: none; font-family: inherit; white-space: nowrap; }
+  .btn:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+  .btn-primary { background: var(--accent-blue); color: #fff; box-shadow: 0 4px 16px rgba(59,130,246,0.3); }
+  .btn-primary:hover { background: #2563EB; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,130,246,0.4); }
+  .btn-secondary { background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); transform: translateY(-1px); }
+
+  /* Stats bar */
+  .stats { padding: 0 0 80px; position: relative; margin-top: -40px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; text-align: center; backdrop-filter: blur(12px); transition: var(--transition); cursor: default; }
+  .stat-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+  .stat-value { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+  /* Sections */
+  section { padding: 80px 0; }
+  .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent-blue); margin-bottom: 16px; }
+  .section-title { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+  .section-desc { font-size: 17px; color: var(--text-secondary); max-width: 600px; margin-bottom: 48px; }
+
+  /* Feature cards */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+  .feature-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; transition: var(--transition); cursor: default; position: relative; overflow: hidden; }
+  .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gradient-primary); opacity: 0; transition: var(--transition); }
+  .feature-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: var(--shadow-glow); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 20px; }
+  .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .feature-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* Install section */
+  .install-section { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 56px; text-align: center; position: relative; overflow: hidden; }
+  .install-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gradient-primary); }
+  .install-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .install-tab { padding: 8px 20px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); transition: var(--transition); }
+  .install-tab.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+  .install-tab:hover:not(.active) { border-color: rgba(255,255,255,0.2); color: #fff; }
+  .code-block { background: #0F172A; border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-md); padding: 20px 24px; text-align: left; position: relative; max-width: 560px; margin: 0 auto; }
+  .code-block code { font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 14px; color: var(--accent-green); line-height: 1.8; word-break: break-all; }
+  .code-block .prompt { color: var(--accent-blue); }
+  .code-block .copy-btn { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: var(--text-secondary); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: var(--transition); }
+  .code-block .copy-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  /* What you get */
+  .capability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 48px; }
+  .capability-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); font-size: 14px; color: var(--text-secondary); cursor: default; transition: var(--transition); }
+  .capability-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .capability-check { width: 20px; height: 20px; border-radius: 50%; background: rgba(34,197,94,0.15); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--accent-green); flex-shrink: 0; }
+
+  /* Comparison */
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .comparison-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; }
+  .comparison-card h3 { font-size: 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .comparison-list { list-style: none; }
+  .comparison-list li { padding: 8px 0; font-size: 14px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .comparison-list li:last-child { border: none; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); padding: 48px 0; text-align: center; }
+  .footer-text { font-size: 14px; color: var(--text-muted); }
+  .footer-text a { color: var(--text-secondary); text-decoration: none; cursor: pointer; }
+  .footer-text a:hover { color: #fff; }
+
   @media (max-width: 768px) {
-    .hero h1 { font-size: 36px; }
-    .hero p { font-size: 16px; }
-    .btn-secondary { margin-left: 0; margin-top: 12px; }
+    .container { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 120px 0 80px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .comparison { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .capability-grid { grid-template-columns: repeat(2, 1fr); }
+    .install-section { padding: 32px 20px; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <nav>
-    <div class="logo">Narad <span>Engine</span></div>
-    <div>
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="https://github.com/rohitmore3192/narad">GitHub</a>
-      <a href="https://github.com/rohitmore3192/narad/tree/main/00_Project">Docs</a>
-    </div>
-  </nav>
 
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <div class="nav-logo-icon">N</div>
+      Narad Engine
+    </a>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#install" class="nav-link">Install</a>
+      <a href="#comparison" class="nav-link">Why Narad</a>
+      <a href="https://github.com/rohitmore3192/narad" class="nav-link">GitHub</a>
+      <a href="https://github.com/rohitmore3192/narad/tree/main/00_Project" class="nav-link">Docs</a>
+      <a href="#install" class="nav-link nav-cta">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<main>
   <section class="hero">
-    <h1>Infrastructure Operating System</h1>
-    <p>Connect every server, manage every process, deploy every application — all from a single dashboard. PM2, IIS, Docker, WireGuard tunnels, AI copilot, and automation. Self-hosted. Open source.</p>
-    <div>
-      <a href="https://github.com/rohitmore3192/narad" class="btn btn-primary">GitHub</a>
-      <a href="#install" class="btn btn-secondary">Get Started</a>
+    <div class="container">
+      <div class="hero-badge"><div class="hero-badge-dot"></div> Open Source — MIT License</div>
+      <h1>The <span>Infrastructure</span><br>Operating System</h1>
+      <p>Connect every server. Manage every process. Deploy every application. One dashboard. One agent. Zero open ports.</p>
+      <div class="hero-actions">
+        <a href="#install" class="btn btn-primary">Get Started</a>
+        <a href="https://github.com/rohitmore3192/narad" class="btn btn-secondary">View on GitHub</a>
+      </div>
     </div>
   </section>
 
-  <section class="features" id="features">
-    <h2>Everything you need to run infrastructure</h2>
-    <div class="grid">
-      <div class="card"><div class="icon">🖥️</div><h3>Universal Server Management</h3><p>Register and manage servers across Windows and Linux. Auto-discover hardware, monitor health, track metrics every 250ms.</p></div>
-      <div class="card"><div class="icon">📦</div><h3>Process & Runtime Management</h3><p>PM2, IIS, Docker, Windows Services — one unified interface. Start, stop, restart, scale, view logs across your entire fleet.</p></div>
-      <div class="card"><div class="icon">🔒</div><h3>Encrypted Tunnels</h3><p>WireGuard, SSH, Cloudflare tunnels between any servers. Across LAN, WAN, or internet. Zero inbound ports. mTLS everywhere.</p></div>
-      <div class="card"><div class="icon">🤖</div><h3>AI Infrastructure Copilot</h3><p>20 specialized AI agents. Ask natural language questions. Get RCA analysis, predictions, and recommendations. 34 MCP tools for AI assistants.</p></div>
-      <div class="card"><div class="icon">⚡</div><h3>Automation Engine</h3><p>CPU spike? Auto-restart. Tunnel down? Auto-failover. SSL expiring? Auto-renew. Infrastructure manages itself.</p></div>
-      <div class="card"><div class="icon">📊</div><h3>Knowledge Graph</h3><p>Complete dependency graph of every server, application, database, tunnel, and deployment. Instant impact analysis.</p></div>
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" style="background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent">160+</div><div class="stat-label">API Endpoints</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--accent-green)">21</div><div class="stat-label">Plugins</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--accent-purple)">20</div><div class="stat-label">AI Agents</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--accent-cyan)">36</div><div class="stat-label">Dashboard Pages</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:var(--accent-blue)">34</div><div class="stat-label">MCP Tools</div></div>
+      </div>
     </div>
   </section>
 
-  <section class="install" id="install">
-    <h2>One command. Done.</h2>
+  <section id="features">
+    <div class="container">
+      <div class="section-label">Capabilities</div>
+      <h2 class="section-title">Everything you need to run infrastructure</h2>
+      <p class="section-desc">From server monitoring to AI-powered operations, Narad replaces a dozen tools with one platform.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(59,130,246,0.1);color:var(--accent-blue)">&#x1F5A5;</div>
+          <h3>Universal Server Management</h3>
+          <p>Auto-discover servers across Windows and Linux. Real-time health monitoring at 250ms intervals. Hardware inventory, CPU, RAM, disk, network metrics — all in one dashboard.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(139,92,246,0.1);color:var(--accent-purple)">&#x1F4E6;</div>
+          <h3>Process & Runtime Control</h3>
+          <p>PM2, IIS, Docker, Windows Services — managed through a unified interface. Start, stop, restart, scale, view logs, and deploy across your entire fleet from one place.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(34,197,94,0.1);color:var(--accent-green)">&#x1F512;</div>
+          <h3>Encrypted WireGuard Tunnels</h3>
+          <p>Zero-trust mesh networking. WireGuard, SSH, and Cloudflare tunnels between any servers — LAN, WAN, or across the internet. No inbound firewall ports. mTLS 1.3 everywhere.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(6,182,212,0.1);color:var(--accent-cyan)">&#x1F916;</div>
+          <h3>AI Infrastructure Copilot</h3>
+          <p>20 specialized AI agents analyze your infrastructure. Ask natural language questions, get RCA analysis, capacity predictions, and optimization recommendations. 34 MCP tools available.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(245,158,11,0.1);color:#F59E0B">&#x26A1;</div>
+          <h3>Self-Healing Automation</h3>
+          <p>CPU spikes? Auto-scale. Tunnel failure? Auto-failover. SSL expiring? Auto-renew. PM2 crash? Auto-restart. Infrastructure manages itself with 7 built-in automation rules.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(236,72,153,0.1);color:#EC4899">&#x1F4CA;</div>
+          <h3>Infrastructure Knowledge Graph</h3>
+          <p>Complete dependency graph of every entity. Instant blast radius analysis. Find all apps depending on Redis. See what breaks if a server goes down. One query, complete answer.</p>
+        </div>
+      </div>
 
-    <div style="margin: 24px 0;">
-      <h4 style="color:#22c55e;margin-bottom:8px;font-size:14px">🟢 Linux / macOS</h4>
-      <code>$ curl -sSL https://narad.pages.dev/install.sh | bash</code>
+      <div class="capability-grid">
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> PM2 Manager</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> IIS Manager</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Docker Manager</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Windows Services</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> WireGuard Tunnels</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Port Management</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> SSL Certificates</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Reverse Proxy Control</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> PostgreSQL / MySQL</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Redis / MongoDB</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> RabbitMQ / Kafka</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Marketplace (17 items)</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Blueprint Engine</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> MCP Server</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Event Bus (NATS)</div>
+        <div class="capability-item"><span class="capability-check">&#x2713;</span> Prometheus + Grafana</div>
+      </div>
     </div>
-
-    <div style="margin: 24px 0;">
-      <h4 style="color:#3B82F6;margin-bottom:8px;font-size:14px">🔵 Windows (PowerShell — Run as Admin)</h4>
-      <code>$ irm https://narad.pages.dev/install.ps1 | iex</code>
-    </div>
-
-    <p style="color:#64748b;font-size:13px;margin-top:12px">Installs Docker, clones the repo, starts PostgreSQL + Redis + NATS + NCC automatically.<br>Open http://localhost:8080 — ready in 60 seconds.</p>
   </section>
 
-  <footer class="footer">
-    <p>Narad Engine — Open Source (MIT). <a href="https://github.com/rohitmore3192/narad">GitHub</a></p>
-  </footer>
-</div>
+  <section id="install">
+    <div class="container">
+      <div class="section-label">Get Started</div>
+      <h2 class="section-title">One command. Done.</h2>
+      <p class="section-desc">Installs Docker, clones the repo, starts all services automatically. Open your browser. That's it.</p>
+      <div class="install-section">
+        <div class="install-tabs">
+          <button class="install-tab active" onclick="showTab('linux')">Linux / macOS</button>
+          <button class="install-tab" onclick="showTab('windows')">Windows</button>
+        </div>
+        <div id="tab-linux" class="code-block">
+          <code><span class="prompt">$</span> curl -sSL https://narad.pages.dev/install.sh | bash</code>
+          <button class="copy-btn" onclick="copyCode('curl -sSL https://narad.pages.dev/install.sh | bash')">Copy</button>
+        </div>
+        <div id="tab-windows" class="code-block" style="display:none">
+          <code><span class="prompt">PS&gt;</span> irm https://narad.pages.dev/install.ps1 | iex</code>
+          <button class="copy-btn" onclick="copyCode('irm https://narad.pages.dev/install.ps1 | iex')">Copy</button>
+        </div>
+        <p style="color:var(--text-muted);font-size:13px;margin-top:16px">Requires: Docker. PostgreSQL, Redis, NATS, NCC — auto-provisioned in 60 seconds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparison">
+    <div class="container">
+      <div class="section-label">Why Narad</div>
+      <h2 class="section-title">One platform replaces your entire toolchain</h2>
+      <p class="section-desc">Stop juggling PM2 dashboard, IIS Manager, Docker CLI, WireGuard configs, and 5 monitoring tools.</p>
+      <div class="comparison">
+        <div class="comparison-card" style="border-color:rgba(239,68,68,0.2)">
+          <h3 style="color:#EF4444">Without Narad</h3>
+          <ul class="comparison-list">
+            <li>PM2 dashboard for Node.js</li>
+            <li>IIS Manager for .NET</li>
+            <li>Docker CLI / Portainer</li>
+            <li>WireGuard manual configs</li>
+            <li>Prometheus + Grafana setup</li>
+            <li>Separate backup scripts</li>
+            <li>5 different log viewers</li>
+            <li>Manual SSL renewal</li>
+            <li>Spreadsheets for server inventory</li>
+            <li>No cross-server tunnel visibility</li>
+          </ul>
+        </div>
+        <div class="comparison-card" style="border-color:rgba(34,197,94,0.2)">
+          <h3 style="color:#22C55E">With Narad</h3>
+          <ul class="comparison-list">
+            <li>One dashboard for everything</li>
+            <li>Auto-detects PM2, IIS, Docker</li>
+            <li>WireGuard tunnels in one click</li>
+            <li>Built-in Prometheus + Grafana</li>
+            <li>Automated backups + restore</li>
+            <li>Centralized log viewer</li>
+            <li>Auto-renewing SSL certificates</li>
+            <li>Live server registry + health</li>
+            <li>AI copilot for troubleshooting</li>
+            <li>Full tunnel topology map</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p class="footer-text">Narad Engine — Open Source (MIT) · <a href="https://github.com/rohitmore3192/narad">GitHub</a> · <a href="https://github.com/rohitmore3192/narad/tree/main/00_Project">Documentation</a></p>
+  </div>
+</footer>
+
+<script>
+function showTab(os) {
+  document.querySelectorAll('.install-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[onclick="showTab('${os}')"]`).classList.add('active');
+  document.getElementById('tab-linux').style.display = os === 'linux' ? 'block' : 'none';
+  document.getElementById('tab-windows').style.display = os === 'windows' ? 'block' : 'none';
+}
+function copyCode(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+</script>
+
 </body>
 </html>
