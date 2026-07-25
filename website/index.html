@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Narad — Enterprise Infrastructure Operating System</title>
+<meta name="description" content="Connect, manage, and secure your entire infrastructure from one dashboard. PM2, IIS, Docker, servers, tunnels, and AI-powered operations.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0B1220; color: #e2e8f0; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  nav .logo { font-size: 20px; font-weight: 700; color: #fff; }
+  nav .logo span { background: linear-gradient(135deg, #3B82F6, #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  nav a { color: #94a3b8; text-decoration: none; margin-left: 24px; font-size: 14px; }
+  nav a:hover { color: #fff; }
+  .hero { padding: 100px 0 80px; text-align: center; }
+  .hero h1 { font-size: 56px; font-weight: 800; letter-spacing: -2px; margin-bottom: 20px; background: linear-gradient(135deg, #3B82F6, #8B5CF6, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { font-size: 20px; color: #94a3b8; max-width: 700px; margin: 0 auto 40px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px; border-radius: 12px; font-size: 16px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, #3B82F6, #8B5CF6); color: #fff; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.3); }
+  .btn-secondary { background: rgba(255,255,255,0.05); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); margin-left: 12px; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+  .features { padding: 80px 0; }
+  .features h2 { font-size: 36px; text-align: center; margin-bottom: 60px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 32px; transition: 0.2s; }
+  .card:hover { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.03); }
+  .card .icon { font-size: 28px; margin-bottom: 16px; }
+  .card h3 { font-size: 18px; margin-bottom: 8px; color: #fff; }
+  .card p { font-size: 14px; color: #94a3b8; }
+  .install { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 40px; margin: 40px 0; text-align: center; }
+  .install h2 { font-size: 28px; margin-bottom: 16px; }
+  .install code { display: block; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 16px 24px; font-size: 14px; color: #22c55e; margin: 16px auto; max-width: 600px; text-align: left; word-break: break-all; font-family: 'JetBrains Mono', monospace; }
+  .footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 40px 0; text-align: center; color: #64748b; font-size: 14px; margin-top: 80px; }
+  .footer a { color: #94a3b8; }
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 36px; }
+    .hero p { font-size: 16px; }
+    .btn-secondary { margin-left: 0; margin-top: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <nav>
+    <div class="logo">Narad <span>Engine</span></div>
+    <div>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/rohitmore3192/narad">GitHub</a>
+      <a href="https://github.com/rohitmore3192/narad/tree/main/00_Project">Docs</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Infrastructure Operating System</h1>
+    <p>Connect every server, manage every process, deploy every application — all from a single dashboard. PM2, IIS, Docker, WireGuard tunnels, AI copilot, and automation. Self-hosted. Open source.</p>
+    <div>
+      <a href="https://github.com/rohitmore3192/narad" class="btn btn-primary">GitHub</a>
+      <a href="#install" class="btn btn-secondary">Get Started</a>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <h2>Everything you need to run infrastructure</h2>
+    <div class="grid">
+      <div class="card"><div class="icon">🖥️</div><h3>Universal Server Management</h3><p>Register and manage servers across Windows and Linux. Auto-discover hardware, monitor health, track metrics every 250ms.</p></div>
+      <div class="card"><div class="icon">📦</div><h3>Process & Runtime Management</h3><p>PM2, IIS, Docker, Windows Services — one unified interface. Start, stop, restart, scale, view logs across your entire fleet.</p></div>
+      <div class="card"><div class="icon">🔒</div><h3>Encrypted Tunnels</h3><p>WireGuard, SSH, Cloudflare tunnels between any servers. Across LAN, WAN, or internet. Zero inbound ports. mTLS everywhere.</p></div>
+      <div class="card"><div class="icon">🤖</div><h3>AI Infrastructure Copilot</h3><p>20 specialized AI agents. Ask natural language questions. Get RCA analysis, predictions, and recommendations. 34 MCP tools for AI assistants.</p></div>
+      <div class="card"><div class="icon">⚡</div><h3>Automation Engine</h3><p>CPU spike? Auto-restart. Tunnel down? Auto-failover. SSL expiring? Auto-renew. Infrastructure manages itself.</p></div>
+      <div class="card"><div class="icon">📊</div><h3>Knowledge Graph</h3><p>Complete dependency graph of every server, application, database, tunnel, and deployment. Instant impact analysis.</p></div>
+    </div>
+  </section>
+
+  <section class="install" id="install">
+    <h2>One command. Done.</h2>
+    <p style="color:#94a3b8;margin-bottom:8px">Clone, start Docker Compose, open browser.</p>
+    <code>$ git clone https://github.com/rohitmore3192/narad<br>$ cd narad<br>$ docker compose up -d<br>$ open http://localhost:8080</code>
+    <p style="color:#64748b;font-size:13px;margin-top:12px">Requires: Docker, Docker Compose. PostgreSQL, Redis, NATS auto-provisioned.</p>
+  </section>
+
+  <footer class="footer">
+    <p>Narad Engine — Open Source (MIT). <a href="https://github.com/rohitmore3192/narad">GitHub</a></p>
+  </footer>
+</div>
+</body>
+</html>
