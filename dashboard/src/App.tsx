@@ -35,6 +35,7 @@ import { AICopilotPage } from './pages/AICopilotPage'
 import { AgentInstallPage } from './pages/AgentInstallPage'
 import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage'
 import { AutomationPage } from './pages/AutomationPage'
+import { GuardianPage } from './pages/GuardianPage'
 import { AppShell } from './components/layout/AppShell'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -91,6 +92,7 @@ function AppRoutes() {
       <Route path="/ai-copilot" element={<Layout><AICopilotPage /></Layout>} />
       <Route path="/knowledge-graph" element={<Layout><KnowledgeGraphPage /></Layout>} />
       <Route path="/automation" element={<Layout><AutomationPage /></Layout>} />
+      <Route path="/guardian" element={<Layout><GuardianPage /></Layout>} />
 
       {/* Catch-all → landing for guests, dashboard for authenticated */}
       <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />} />

@@ -25,6 +25,7 @@ import (
 	"github.com/algoiq/narad/ncc/internal/database"
 	"github.com/algoiq/narad/ncc/internal/graph"
 	"github.com/algoiq/narad/ncc/internal/grpcserver"
+	"github.com/algoiq/narad/ncc/internal/guardian"
 	"github.com/algoiq/narad/ncc/internal/infra"
 	"github.com/algoiq/narad/ncc/internal/marketplace"
 	"github.com/algoiq/narad/ncc/internal/nir"
@@ -211,6 +212,12 @@ func main() {
 	bpEngine := blueprint.NewWorkflowEngine(db, bpSubmitJob)
 	bpHandler := blueprint.NewHandler(bpEngine)
 	log.Info().Msg("Blueprint Engine initialized with builtin templates")
+
+	// ─── Guardian Security Engine ─────────────────
+
+	naradGuardian := guardian.New(db)
+	guardianHandler := guardian.NewHandler(naradGuardian)
+	log.Info().Msg("Narad Guardian initialized — code integrity & supply chain security")
 
 	// ─── Knowledge Graph (Phase 6) ─────────────────
 
@@ -754,6 +761,9 @@ func main() {
 
 	// Blueprint routes (v2 API)
 	bpHandler.RegisterRoutes(r)
+
+	// Guardian routes (v2 API)
+	guardianHandler.RegisterRoutes(r)
 
 	// Knowledge Graph routes (v2 API)
 	graphHandler.RegisterRoutes(r)

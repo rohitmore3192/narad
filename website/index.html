@@ -11,136 +11,170 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-primary: #0B1220; --bg-secondary: #111827; --bg-card: rgba(17,24,39,0.6);
-    --border: rgba(255,255,255,0.06); --border-hover: rgba(59,130,246,0.3);
+    --bg-primary: #0B1220; --bg-secondary: #111827; --bg-card: rgba(17,24,39,0.6); --bg-card-solid: #111827;
+    --border: rgba(255,255,255,0.06); --border-hover: rgba(59,130,246,0.3); --border-solid: rgba(255,255,255,0.08);
     --text-primary: #F1F5F9; --text-secondary: #94A3B8; --text-muted: #64748B;
     --blue: #3B82F6; --purple: #8B5CF6; --cyan: #06B6D4; --green: #22C55E; --amber: #F59E0B; --red: #EF4444;
     --gradient: linear-gradient(135deg, #3B82F6, #8B5CF6, #06B6D4);
-    --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
-    --transition: 200ms cubic-bezier(0.4,0,0.2,1);
+    --nav-bg: rgba(11,18,32,0.85); --nav-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    --card-hover-shadow: 0 0 40px rgba(59,130,246,0.1);
+    --code-bg: #0F172A;
+    --section-alt-bg: #111827;
+    --hero-glow: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.1) 0%, transparent 60%), radial-gradient(ellipse at 80% 50%, rgba(139,92,246,0.06) 0%, transparent 50%);
+    --stat-bg: rgba(17,24,39,0.6);
+    --btn-secondary-bg: rgba(255,255,255,0.05);
+    --btn-secondary-hover: rgba(255,255,255,0.1);
+    --table-header-bg: rgba(255,255,255,0.03);
+    --table-border: rgba(255,255,255,0.03);
+    --capability-bg: rgba(255,255,255,0.02);
+    --capability-hover: rgba(255,255,255,0.05);
+    --comparison-border-red: rgba(239,68,68,0.2);
+    --comparison-border-green: rgba(34,197,94,0.2);
   }
+  html.light {
+    --bg-primary: #F8FAFC; --bg-secondary: #F1F5F9; --bg-card: rgba(255,255,255,0.8); --bg-card-solid: #FFFFFF;
+    --border: rgba(0,0,0,0.06); --border-hover: rgba(59,130,246,0.3); --border-solid: rgba(0,0,0,0.08);
+    --text-primary: #0F172A; --text-secondary: #475569; --text-muted: #94A3B8;
+    --nav-bg: rgba(248,250,252,0.85); --nav-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    --card-hover-shadow: 0 8px 32px rgba(59,130,246,0.08);
+    --code-bg: #1E293B; --section-alt-bg: #F1F5F9;
+    --hero-glow: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.06) 0%, transparent 60%), radial-gradient(ellipse at 80% 50%, rgba(139,92,246,0.03) 0%, transparent 50%);
+    --stat-bg: rgba(255,255,255,0.8);
+    --btn-secondary-bg: rgba(0,0,0,0.04);
+    --btn-secondary-hover: rgba(0,0,0,0.08);
+    --table-header-bg: rgba(0,0,0,0.02);
+    --table-border: rgba(0,0,0,0.04);
+    --capability-bg: rgba(0,0,0,0.02);
+    --capability-hover: rgba(0,0,0,0.05);
+    --comparison-border-red: rgba(239,68,68,0.15);
+    --comparison-border-green: rgba(34,197,94,0.15);
+  }
+
   *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-  html { scroll-behavior: smooth; }
-  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height:1.6; -webkit-font-smoothing:antialiased; }
-  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg-primary); color:var(--text-primary); line-height:1.6; -webkit-font-smoothing:antialiased; transition:background 0.3s,color 0.3s; }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 
   .container { max-width:1200px; margin:0 auto; padding:0 32px; }
-
-  /* Reveal animations */
-  .reveal { opacity:0; transform:translateY(30px); transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.6s cubic-bezier(0.16,1,0.3,1),transform 0.6s cubic-bezier(0.16,1,0.3,1); }
   .reveal.visible { opacity:1; transform:translateY(0); }
-  .reveal-delay-1 { transition-delay:0.1s; }
-  .reveal-delay-2 { transition-delay:0.2s; }
-  .reveal-delay-3 { transition-delay:0.3s; }
-  .reveal-delay-4 { transition-delay:0.4s; }
-  .reveal-left { transform:translateX(-30px); }
-  .reveal-left.visible { transform:translateX(0); }
-  .reveal-right { transform:translateX(30px); }
-  .reveal-right.visible { transform:translateX(0); }
-  .reveal-scale { transform:scale(0.95); }
-  .reveal-scale.visible { transform:scale(1); }
+  .reveal-delay-1{transition-delay:0.1s}.reveal-delay-2{transition-delay:0.2s}.reveal-delay-3{transition-delay:0.3s}.reveal-delay-4{transition-delay:0.4s}
 
-  /* Nav */
-  .nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(11,18,32,0.85); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+  .nav { position:fixed; top:0; left:0; right:0; z-index:100; background:var(--nav-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid var(--border); transition:background 0.3s,box-shadow 0.3s; }
   .nav-inner { display:flex; justify-content:space-between; align-items:center; height:64px; max-width:1200px; margin:0 auto; padding:0 32px; }
-  .nav-logo { display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; color:#fff; text-decoration:none; }
+  .nav-logo { display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; color:var(--text-primary); text-decoration:none; }
   .nav-logo-icon { width:32px; height:32px; border-radius:8px; background:var(--gradient); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#fff; }
+  .nav-right { display:flex; align-items:center; gap:8px; }
   .nav-links { display:flex; gap:4px; }
   .nav-link { color:var(--text-secondary); text-decoration:none; font-size:13px; font-weight:500; padding:8px 14px; border-radius:var(--radius-sm); transition:var(--transition); cursor:pointer; }
-  .nav-link:hover { color:#fff; background:rgba(255,255,255,0.05); }
+  .nav-link:hover { color:var(--text-primary); background:var(--capability-hover); }
   .nav-cta { background:var(--blue); color:#fff!important; }
-  .nav-cta:hover { background:#2563EB!important; }
+  .nav-cta:hover { background:#2563EB!important; color:#fff!important; }
 
-  /* Hero */
+  .theme-toggle { width:36px; height:36px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text-secondary); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:var(--transition); font-size:16px; }
+  .theme-toggle:hover { border-color:var(--text-muted); color:var(--text-primary); }
+  .theme-toggle .icon-sun, .theme-toggle .icon-moon { transition:transform 0.3s,opacity 0.3s; }
+  html.dark .icon-sun { display:inline; } html.dark .icon-moon { display:none; }
+  html.light .icon-sun { display:none; } html.light .icon-moon { display:inline; }
+
   .hero { padding:160px 0 120px; text-align:center; position:relative; overflow:hidden; }
-  .hero::before { content:''; position:absolute; top:-50%; left:-20%; width:140%; height:200%; background:radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.1) 0%, transparent 60%), radial-gradient(ellipse at 80% 50%, rgba(139,92,246,0.06) 0%, transparent 50%), radial-gradient(ellipse at 20% 50%, rgba(6,182,212,0.04) 0%, transparent 50%); pointer-events:none; }
+  .hero::before { content:''; position:absolute; top:-50%; left:-20%; width:140%; height:200%; background:var(--hero-glow); pointer-events:none; }
   .hero-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 16px; border-radius:999px; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); color:var(--blue); font-size:13px; font-weight:500; margin-bottom:24px; position:relative; }
   .hero-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
-  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
   .hero h1 { font-size:clamp(40px,6vw,68px); font-weight:900; letter-spacing:-2.5px; line-height:1.05; margin-bottom:24px; position:relative; }
   .hero h1 span { background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
   .hero p { font-size:clamp(16px,2vw,19px); color:var(--text-secondary); max-width:650px; margin:0 auto 48px; position:relative; }
   .hero-actions { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; position:relative; }
-  .btn { display:inline-flex; align-items:center; gap:8px; padding:14px 28px; border-radius:var(--radius-md); font-size:15px; font-weight:600; text-decoration:none; transition:var(--transition); cursor:pointer; border:none; font-family:inherit; white-space:nowrap; }
-  .btn:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-  .btn-primary { background:var(--blue); color:#fff; box-shadow:0 4px 16px rgba(59,130,246,0.3); }
-  .btn-primary:hover { background:#2563EB; transform:translateY(-2px); box-shadow:0 8px 24px rgba(59,130,246,0.4); }
-  .btn-secondary { background:rgba(255,255,255,0.05); color:var(--text-primary); border:1px solid var(--border); }
-  .btn-secondary:hover { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.15); transform:translateY(-1px); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:14px 28px; border-radius:12px; font-size:15px; font-weight:600; text-decoration:none; transition:var(--transition); cursor:pointer; border:none; font-family:inherit; white-space:nowrap; }
+  .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 4px 16px rgba(59,130,246,0.3)}
+  .btn-primary:hover{background:#2563EB;transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,130,246,0.4)}
+  .btn-secondary{background:var(--btn-secondary-bg);color:var(--text-primary);border:1px solid var(--border-solid)}
+  .btn-secondary:hover{background:var(--btn-secondary-hover);transform:translateY(-1px)}
 
-  /* Stats */
-  .stats { margin-top:-40px; padding-bottom:80px; }
-  .stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
-  .stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; text-align:center; backdrop-filter:blur(12px); transition:var(--transition); }
-  .stat-card:hover { border-color:var(--border-hover); transform:translateY(-2px); }
-  .stat-value { font-size:26px; font-weight:800; margin-bottom:4px; }
-  .stat-label { font-size:12px; color:var(--text-muted); font-weight:500; }
+  .stats{margin-top:-40px;padding-bottom:80px}
+  .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  .stat-card{background:var(--stat-bg);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;backdrop-filter:blur(12px);transition:var(--transition)}
+  .stat-card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+  .stat-value{font-size:26px;font-weight:800;margin-bottom:4px}
+  .stat-label{font-size:12px;color:var(--text-muted);font-weight:500}
 
-  /* Sections */
-  section { padding:80px 0; }
-  .section-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--blue); margin-bottom:16px; }
-  .section-title { font-size:clamp(28px,4vw,38px); font-weight:800; letter-spacing:-1px; margin-bottom:16px; }
-  .section-desc { font-size:16px; color:var(--text-secondary); max-width:600px; margin-bottom:48px; }
+  section{padding:80px 0}
+  .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--blue);margin-bottom:16px}
+  .section-title{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-1px;margin-bottom:16px}
+  .section-desc{font-size:16px;color:var(--text-secondary);max-width:600px;margin-bottom:48px}
 
-  /* Feature cards */
-  .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:20px; }
-  .feature-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:32px; transition:var(--transition); position:relative; overflow:hidden; cursor:default; }
-  .feature-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--gradient); opacity:0; transition:var(--transition); }
-  .feature-card:hover { border-color:var(--border-hover); transform:translateY(-3px); box-shadow:0 0 40px rgba(59,130,246,0.1); }
-  .feature-card:hover::before { opacity:1; }
-  .feature-icon { width:44px; height:44px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:20px; }
-  .feature-card h3 { font-size:17px; font-weight:700; margin-bottom:8px; color:#fff; }
-  .feature-card p { font-size:13px; color:var(--text-secondary); line-height:1.7; }
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+  .feature-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:32px;transition:var(--transition);position:relative;overflow:hidden;backdrop-filter:blur(12px)}
+  .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gradient);opacity:0;transition:var(--transition)}
+  .feature-card:hover{border-color:var(--border-hover);transform:translateY(-3px);box-shadow:var(--card-hover-shadow)}
+  .feature-card:hover::before{opacity:1}
+  .feature-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:20px}
+  .feature-card h3{font-size:17px;font-weight:700;margin-bottom:8px;color:var(--text-primary)}
+  .feature-card p{font-size:13px;color:var(--text-secondary);line-height:1.7}
 
-  /* How it works */
-  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:48px; }
-  .step-card { text-align:center; padding:32px 20px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); cursor:default; transition:var(--transition); position:relative; }
-  .step-card:hover { border-color:var(--border-hover); transform:translateY(-2px); }
-  .step-number { width:40px; height:40px; border-radius:50%; background:var(--gradient); display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; color:#fff; margin-bottom:16px; }
-  .step-card h3 { font-size:15px; font-weight:700; margin-bottom:6px; color:#fff; }
-  .step-card p { font-size:12px; color:var(--text-secondary); }
-  .step-arrow { display:flex; align-items:center; justify-content:center; color:var(--text-muted); }
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+  .step-card{text-align:center;padding:32px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;transition:var(--transition);backdrop-filter:blur(12px)}
+  .step-card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+  .step-number{width:40px;height:40px;border-radius:50%;background:var(--gradient);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;margin-bottom:16px}
+  .step-card h3{font-size:15px;font-weight:700;margin-bottom:6px;color:var(--text-primary)}
+  .step-card p{font-size:12px;color:var(--text-secondary)}
 
-  /* Install */
-  .install-section { background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-xl); padding:56px; text-align:center; position:relative; overflow:hidden; }
-  .install-section::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--gradient); }
-  .install-tabs { display:flex; gap:8px; justify-content:center; margin-bottom:24px; }
-  .install-tab { padding:8px 20px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--text-secondary); transition:var(--transition); }
-  .install-tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
-  .install-tab:hover:not(.active) { border-color:rgba(255,255,255,0.2); color:#fff; }
-  .code-block { background:#0F172A; border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-md); padding:20px 24px; text-align:left; position:relative; max-width:560px; margin:0 auto; }
-  .code-block code { font-family:'JetBrains Mono','Fira Code','Consolas',monospace; font-size:14px; color:var(--green); line-height:1.8; word-break:break-all; }
-  .code-block .prompt { color:var(--blue); }
-  .code-block .copy-btn { position:absolute; top:12px; right:12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); color:var(--text-secondary); padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; transition:var(--transition); }
-  .code-block .copy-btn:hover { background:rgba(255,255,255,0.12); color:#fff; }
+  .install-section{background:var(--section-alt-bg);border:1px solid var(--border);border-radius:24px;padding:56px;text-align:center;position:relative;overflow:hidden}
+  .install-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gradient)}
+  .install-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:24px}
+  .install-tab{padding:8px 20px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-secondary);transition:var(--transition)}
+  .install-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .install-tab:hover:not(.active){border-color:var(--text-muted);color:var(--text-primary)}
+  .code-block{background:var(--code-bg);border:1px solid var(--border-solid);border-radius:12px;padding:20px 24px;text-align:left;position:relative;max-width:560px;margin:0 auto}
+  .code-block code{font-family:'JetBrains Mono','Fira Code','Consolas',monospace;font-size:14px;color:var(--green);line-height:1.8;word-break:break-all}
+  .code-block .prompt{color:var(--blue)}
+  html.light .code-block code{color:#16A34A}
+  .code-block .copy-btn{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.08);border:1px solid var(--border-solid);color:var(--text-secondary);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;transition:var(--transition)}
+  .code-block .copy-btn:hover{background:rgba(255,255,255,0.15);color:var(--text-primary)}
 
-  /* Docs pages */
-  .docs-content { max-width:800px; margin:0 auto; }
-  .docs-content h2 { font-size:28px; font-weight:800; margin:48px 0 16px; color:#fff; }
-  .docs-content h2:first-child { margin-top:0; }
-  .docs-content h3 { font-size:20px; font-weight:700; margin:32px 0 12px; color:#fff; }
-  .docs-content p, .docs-content li { font-size:15px; color:var(--text-secondary); line-height:1.8; margin-bottom:12px; }
-  .docs-content ul, .docs-content ol { padding-left:24px; margin-bottom:16px; }
-  .docs-content .code-block { margin:16px 0; max-width:100%; }
-  .docs-content table { width:100%; border-collapse:collapse; margin:24px 0; font-size:14px; }
-  .docs-content th { text-align:left; padding:12px 16px; background:rgba(255,255,255,0.03); color:#fff; font-weight:600; border-bottom:1px solid var(--border); }
-  .docs-content td { padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.03); color:var(--text-secondary); }
+  .docs-content{max-width:800px;margin:0 auto}
+  .docs-content h2{font-size:28px;font-weight:800;margin:48px 0 16px;color:var(--text-primary)}
+  .docs-content h2:first-child{margin-top:0}
+  .docs-content h3{font-size:20px;font-weight:700;margin:32px 0 12px;color:var(--text-primary)}
+  .docs-content p,.docs-content li{font-size:15px;color:var(--text-secondary);line-height:1.8;margin-bottom:12px}
+  .docs-content ul,.docs-content ol{padding-left:24px;margin-bottom:16px}
+  .docs-content .code-block{margin:16px 0;max-width:100%}
+  .docs-content table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+  .docs-content th{text-align:left;padding:12px 16px;background:var(--table-header-bg);color:var(--text-primary);font-weight:600;border-bottom:1px solid var(--border)}
+  .docs-content td{padding:12px 16px;border-bottom:1px solid var(--table-border);color:var(--text-secondary)}
 
-  /* Footer */
-  footer { border-top:1px solid var(--border); padding:48px 0; text-align:center; }
-  .footer-links { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }
-  .footer-links a { color:var(--text-secondary); text-decoration:none; font-size:14px; cursor:pointer; }
-  .footer-links a:hover { color:#fff; }
-  .footer-text { font-size:14px; color:var(--text-muted); }
+  .comparison{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .comparison-card{background:var(--bg-card);padding:32px;border-radius:16px;border:1px solid var(--border);backdrop-filter:blur(12px)}
+  .comparison-list{list-style:none}
+  .comparison-list li{padding:8px 0;font-size:14px;color:var(--text-secondary);border-bottom:1px solid var(--border)}
+  .comparison-list li:last-child{border:none}
 
-  @media (max-width:768px) {
-    .container { padding:0 20px; }
-    .nav-links { display:none; }
-    .hero { padding:120px 0 80px; }
-    .stats-grid { grid-template-columns:repeat(2,1fr); }
-    .steps { grid-template-columns:1fr; }
-    .features-grid { grid-template-columns:1fr; }
-    .install-section { padding:32px 20px; }
+  .capability-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:48px}
+  .capability-item{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--capability-bg);border-radius:8px;font-size:14px;color:var(--text-secondary);transition:var(--transition)}
+  .capability-item:hover{background:var(--capability-hover);color:var(--text-primary)}
+  .capability-check{width:20px;height:20px;border-radius:50%;background:rgba(34,197,94,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--green);flex-shrink:0}
+
+  footer{border-top:1px solid var(--border);padding:48px 0;text-align:center}
+  .footer-links{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .footer-links a{color:var(--text-secondary);text-decoration:none;font-size:14px;cursor:pointer}
+  .footer-links a:hover{color:var(--text-primary)}
+  .footer-text{font-size:14px;color:var(--text-muted)}
+
+  .mobile-menu-btn{display:none;width:36px;height:36px;border:none;background:transparent;color:var(--text-primary);cursor:pointer;font-size:20px}
+
+  @media(max-width:768px){
+    .container{padding:0 20px}
+    .nav-links{display:none}
+    .hero{padding:120px 0 80px}
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:1fr}
+    .features-grid{grid-template-columns:1fr}
+    .comparison{grid-template-columns:1fr}
+    .capability-grid{grid-template-columns:repeat(2,1fr)}
+    .install-section{padding:32px 20px}
+    .mobile-menu-btn{display:flex;align-items:center;justify-content:center}
   }
 </style>
 </head>
@@ -149,17 +183,22 @@
 <nav class="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo"><div class="nav-logo-icon">N</div>Narad Engine</a>
-    <div class="nav-links">
-      <a href="#features" class="nav-link">Features</a>
-      <a href="#install" class="nav-link">Install</a>
-      <a href="#guide" class="nav-link">Guide</a>
-      <a href="https://github.com/rohitmore3192/narad" class="nav-link">GitHub</a>
-      <a href="#install" class="nav-link nav-cta">Get Started</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#install" class="nav-link">Install</a>
+        <a href="#guide" class="nav-link">Guide</a>
+        <a href="https://github.com/rohitmore3192/narad" class="nav-link">GitHub</a>
+        <a href="#install" class="nav-link nav-cta">Get Started</a>
+      </div>
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="icon-sun">☀</span>
+        <span class="icon-moon">☾</span>
+      </button>
     </div>
   </div>
 </nav>
 
-<!-- ========== HERO ========== -->
 <section class="hero">
   <div class="container">
     <div class="hero-badge reveal"><div class="hero-badge-dot"></div> Open Source — MIT License</div>
@@ -172,11 +211,10 @@
   </div>
 </section>
 
-<!-- ========== STATS ========== -->
 <section class="stats">
   <div class="container">
     <div class="stats-grid">
-      <div class="stat-card reveal"><div class="stat-value" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">160+</div><div class="stat-label">API Endpoints</div></div>
+      <div class="stat-card reveal"><div class="stat-value" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">160+</div><div class="stat-label">API Endpoints</div></div>
       <div class="stat-card reveal reveal-delay-1"><div class="stat-value" style="color:var(--green)">21</div><div class="stat-label">Plugins</div></div>
       <div class="stat-card reveal reveal-delay-2"><div class="stat-value" style="color:var(--purple)">20</div><div class="stat-label">AI Agents</div></div>
       <div class="stat-card reveal reveal-delay-3"><div class="stat-value" style="color:var(--cyan)">36</div><div class="stat-label">Dashboard Pages</div></div>
@@ -185,44 +223,71 @@
   </div>
 </section>
 
-<!-- ========== HOW IT WORKS ========== -->
 <section>
   <div class="container">
-    <div class="section-label reveal">Process</div>
-    <h2 class="section-title reveal">How Narad Works</h2>
-    <p class="section-desc reveal">Four steps from zero to managing your entire infrastructure.</p>
+    <div class="section-label reveal">How It Works</div>
+    <h2 class="section-title reveal">Four steps to complete control</h2>
+    <p class="section-desc reveal">From zero to managing your entire infrastructure in minutes.</p>
     <div class="steps">
-      <div class="step-card reveal"><div class="step-number">1</div><h3>Install NCC</h3><p>One command. Docker Compose starts PostgreSQL, Redis, NATS, and the Narad Control Center.</p></div>
-      <div class="step-card reveal reveal-delay-1"><div class="step-number">2</div><h3>Deploy Agents</h3><p>Run one command on each server. Auto-detects OS, PM2, IIS, Docker. Self-registers with NCC.</p></div>
-      <div class="step-card reveal reveal-delay-2"><div class="step-number">3</div><h3>Connect Tunnels</h3><p>WireGuard mesh auto-established between all servers. Encrypted, zero open ports. Instant.</p></div>
-      <div class="step-card reveal reveal-delay-3"><div class="step-number">4</div><h3>Manage Everything</h3><p>Dashboard shows all servers, processes, tunnels. AI copilot answers questions. Automation self-heals.</p></div>
+      <div class="step-card reveal"><div class="step-number">1</div><h3>Install NCC</h3><p>One command. Docker Compose starts PostgreSQL, Redis, NATS, and the Control Center.</p></div>
+      <div class="step-card reveal reveal-delay-1"><div class="step-number">2</div><h3>Deploy Agents</h3><p>Run one command per server. Auto-detects OS, PM2, IIS, Docker. Self-registers.</p></div>
+      <div class="step-card reveal reveal-delay-2"><div class="step-number">3</div><h3>Connect Tunnels</h3><p>WireGuard mesh auto-negotiated. Encrypted, zero open ports. Instant.</p></div>
+      <div class="step-card reveal reveal-delay-3"><div class="step-number">4</div><h3>Manage Everything</h3><p>Dashboard shows all servers, processes, tunnels. AI copilot answers questions.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ========== FEATURES ========== -->
 <section id="features">
   <div class="container">
     <div class="section-label reveal">Capabilities</div>
     <h2 class="section-title reveal">Everything you need</h2>
-    <p class="section-desc reveal">From server monitoring to AI-powered operations, one platform replaces your entire toolchain.</p>
+    <p class="section-desc reveal">One platform replaces your entire toolchain — PM2 dashboard, IIS Manager, Docker CLI, and five monitoring tools.</p>
     <div class="features-grid">
-      <div class="feature-card reveal"><div class="feature-icon" style="background:rgba(59,130,246,0.1);color:var(--blue)">&#x1F5A5;</div><h3>Universal Server Management</h3><p>Auto-discover servers across Windows and Linux. Real-time health monitoring at 250ms intervals. Hardware inventory, CPU, RAM, disk, network — all in one dashboard.</p></div>
-      <div class="feature-card reveal reveal-delay-1"><div class="feature-icon" style="background:rgba(139,92,246,0.1);color:var(--purple)">&#x1F4E6;</div><h3>Process & Runtime Control</h3><p>PM2, IIS, Docker, Windows Services — managed through a unified interface. Start, stop, restart, scale, view logs, and deploy across your entire fleet from one place.</p></div>
-      <div class="feature-card reveal reveal-delay-2"><div class="feature-icon" style="background:rgba(34,197,94,0.1);color:var(--green)">&#x1F512;</div><h3>Encrypted WireGuard Tunnels</h3><p>Zero-trust mesh networking across LAN, WAN, or internet. No inbound firewall ports. mTLS 1.3 everywhere. Auto-failover to backup tunnels.</p></div>
-      <div class="feature-card reveal reveal-delay-3"><div class="feature-icon" style="background:rgba(6,182,212,0.1);color:var(--cyan)">&#x1F916;</div><h3>AI Infrastructure Copilot</h3><p>20 specialized AI agents. Natural language queries. RCA analysis. Capacity predictions. 34 MCP tools for AI coding assistants like Claude Code and OpenCode.</p></div>
-      <div class="feature-card reveal"><div class="feature-icon" style="background:rgba(245,158,11,0.1);color:var(--amber)">&#x26A1;</div><h3>Self-Healing Automation</h3><p>CPU spikes? Auto-scale. Tunnel down? Auto-failover. SSL expiring? Auto-renew. PM2 crash? Auto-restart. 7 built-in automation rules.</p></div>
-      <div class="feature-card reveal reveal-delay-1"><div class="feature-icon" style="background:rgba(236,72,153,0.1);color:#EC4899">&#x1F4CA;</div><h3>Infrastructure Knowledge Graph</h3><p>Complete dependency graph. Instant blast radius analysis. Find all apps depending on Redis. See what breaks if a server goes down.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon" style="background:rgba(59,130,246,0.1);color:var(--blue)">🖥</div><h3>Universal Server Management</h3><p>Auto-discover servers across Windows and Linux. Real-time health monitoring at 250ms intervals. Hardware inventory — all in one dashboard.</p></div>
+      <div class="feature-card reveal reveal-delay-1"><div class="feature-icon" style="background:rgba(139,92,246,0.1);color:var(--purple)">📦</div><h3>Process & Runtime Control</h3><p>PM2, IIS, Docker, Windows Services — unified interface. Start, stop, restart, scale, view logs, deploy across your fleet.</p></div>
+      <div class="feature-card reveal reveal-delay-2"><div class="feature-icon" style="background:rgba(34,197,94,0.1);color:var(--green)">🔒</div><h3>Encrypted WireGuard Tunnels</h3><p>Zero-trust mesh across LAN, WAN, or internet. No inbound ports. mTLS 1.3. Auto-failover.</p></div>
+      <div class="feature-card reveal reveal-delay-3"><div class="feature-icon" style="background:rgba(6,182,212,0.1);color:var(--cyan)">🤖</div><h3>AI Infrastructure Copilot</h3><p>20 AI agents. Natural language queries. RCA, predictions, optimization. 34 MCP tools for AI assistants.</p></div>
+      <div class="feature-card reveal"><div class="feature-icon" style="background:rgba(245,158,11,0.1);color:var(--amber)">⚡</div><h3>Self-Healing Automation</h3><p>CPU spike? Auto-scale. Tunnel down? Failover. SSL expiring? Auto-renew. PM2 crash? Restart. 7 built-in rules.</p></div>
+      <div class="feature-card reveal reveal-delay-1"><div class="feature-icon" style="background:rgba(236,72,153,0.1);color:#EC4899">📊</div><h3>Knowledge Graph</h3><p>Complete dependency graph. Instant blast radius analysis. Find apps depending on Redis. See what breaks if a server fails.</p></div>
+    </div>
+    <div class="capability-grid">
+      <div class="capability-item reveal"><span class="capability-check">✓</span> PM2 Manager</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> IIS Manager</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Docker Manager</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Windows Services</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> WireGuard Tunnels</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Port Management</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> SSL Certificates</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Reverse Proxy Control</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> PostgreSQL / MySQL</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Redis / MongoDB</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> RabbitMQ / Kafka</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Marketplace</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Blueprint Engine</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> MCP Server</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> NATS Event Bus</div>
+      <div class="capability-item reveal"><span class="capability-check">✓</span> Prometheus + Grafana</div>
     </div>
   </div>
 </section>
 
-<!-- ========== INSTALL ========== -->
+<section>
+  <div class="container">
+    <div class="section-label reveal">Comparison</div>
+    <h2 class="section-title reveal">Why Narad</h2>
+    <p class="section-desc reveal">Stop juggling a dozen tools. One platform, one dashboard, one agent.</p>
+    <div class="comparison">
+      <div class="comparison-card reveal" style="border:1px solid var(--comparison-border-red)"><h3 style="color:var(--red);margin-bottom:16px">Without Narad</h3><ul class="comparison-list"><li>PM2 dashboard for Node.js</li><li>IIS Manager for .NET</li><li>Docker CLI / Portainer</li><li>WireGuard manual configs</li><li>Prometheus + Grafana setup</li><li>Separate backup scripts</li><li>5 different log viewers</li><li>Manual SSL renewal</li><li>Spreadsheets for inventory</li><li>No tunnel visibility</li></ul></div>
+      <div class="comparison-card reveal reveal-delay-1" style="border:1px solid var(--comparison-border-green)"><h3 style="color:var(--green);margin-bottom:16px">With Narad</h3><ul class="comparison-list"><li>One dashboard for everything</li><li>Auto-detects PM2, IIS, Docker</li><li>WireGuard in one click</li><li>Built-in Prometheus + Grafana</li><li>Automated backups + restore</li><li>Centralized log viewer</li><li>Auto-renewing SSL</li><li>Live server registry + health</li><li>AI copilot for troubleshooting</li><li>Full tunnel topology map</li></ul></div>
+    </div>
+  </div>
+</section>
+
 <section id="install">
   <div class="container">
     <div class="section-label reveal">Get Started</div>
     <h2 class="section-title reveal">One command. Done.</h2>
-    <p class="section-desc reveal">Installs Docker, clones the repo, starts PostgreSQL, Redis, NATS, and NCC automatically.</p>
+    <p class="section-desc reveal">Docker, PostgreSQL, Redis, NATS, NCC — all auto-provisioned in 60 seconds.</p>
     <div class="install-section reveal">
       <div class="install-tabs">
         <button class="install-tab active" onclick="showTab('linux')">Linux / macOS</button>
@@ -236,135 +301,76 @@
         <code><span class="prompt">PS&gt;</span> irm https://narad.pages.dev/install.ps1 | iex</code>
         <button class="copy-btn" onclick="copyCode('irm https://narad.pages.dev/install.ps1 | iex')">Copy</button>
       </div>
-      <p style="color:var(--text-muted);font-size:13px;margin-top:16px">Requires: Docker. Opens http://localhost:8080 — ready in 60 seconds.</p>
+      <p style="color:var(--text-muted);font-size:13px;margin-top:16px">Opens http://localhost:8080 — default login: admin@narad.ai / admin123</p>
     </div>
   </div>
 </section>
 
-<!-- ========== USER GUIDE ========== -->
 <section id="guide">
   <div class="container">
     <div class="section-label reveal">Documentation</div>
     <h2 class="section-title reveal">Complete User Guide</h2>
-    <p class="section-desc reveal">Everything you need to go from zero to managing your infrastructure.</p>
     <div class="docs-content reveal">
-
       <h2>Quick Start</h2>
-      <p>After running the install command, Narad is available at <strong>http://localhost:8080</strong>.</p>
-      <ol>
-        <li><strong>Login:</strong> Default credentials — <code>admin@narad.ai</code> / <code>admin123</code></li>
-        <li><strong>Change password:</strong> Settings → Security → Change Password</li>
-        <li><strong>Add servers:</strong> Dashboard → Install Agent → Copy command → Run on each server</li>
-        <li><strong>Monitor:</strong> All servers appear automatically with live metrics</li>
-      </ol>
+      <ol><li><strong>Login:</strong> <code>admin@narad.ai</code> / <code>admin123</code></li><li><strong>Change password:</strong> Settings → Security</li><li><strong>Add servers:</strong> Install Agent page → copy command → run on each server</li><li><strong>Monitor:</strong> All servers appear with live metrics</li></ol>
 
       <h2>Installing the Agent</h2>
-      <p>Once NCC is running, open Dashboard → <strong>Install Agent</strong>. You'll see two options:</p>
-      <div class="code-block"><code><span class="prompt">Linux:</span><br>$ curl -sSL http://YOUR_NCC_IP:8080/api/v1/agent/install.sh | bash</code></div>
-      <p style="margin-top:12px">The agent auto-detects your server: OS, CPU, RAM, PM2 processes, IIS sites, Docker containers, and installed runtimes. It generates its own config, registers with NCC, and installs itself as a system service.</p>
-
-      <h2>Managing Applications</h2>
-      <h3>PM2 (Node.js)</h3>
-      <p>Navigate to <strong>PM2 Manager</strong>. All PM2 processes are auto-discovered. You can start, stop, restart, scale, and view logs for any process across any server.</p>
-      <h3>IIS (.NET)</h3>
-      <p>IIS sites and app pools appear automatically on Windows servers. Start/stop sites, manage bindings, and configure SSL from the dashboard.</p>
-      <h3>Docker</h3>
-      <p>Docker containers are auto-detected. View stats, logs, and control containers from the dashboard.</p>
-
-      <h2>Setting Up Tunnels</h2>
-      <p>WireGuard tunnels are auto-negotiated between agents. NCC allocates IPs from the <code>100.64.0.0/10</code> subnet. Each server gets a WireGuard IP. Applications communicate through these IPs — fully encrypted, no open firewall ports needed.</p>
-      <p>To create a tunnel manually: Navigate to <strong>Connections</strong> → New Connection → select source and destination servers → choose WireGuard.</p>
-
-      <h2>Using the AI Copilot</h2>
-      <p>Open <strong>AI Copilot</strong> from the sidebar. Ask questions like:</p>
-      <ul>
-        <li>"Why is Server-4 slow?"</li>
-        <li>"Which applications depend on PostgreSQL?"</li>
-        <li>"Show me SSL certificates expiring this month"</li>
-        <li>"Predict disk usage for next month"</li>
-        <li>"Recommend infrastructure optimizations"</li>
-      </ul>
+      <p>Dashboard → <strong>Install Agent</strong> → copy command → run on target server.</p>
+      <div class="code-block"><code><span class="prompt">$</span> curl -sSL http://YOUR_NCC_IP:8080/api/v1/agent/install.sh | bash</code></div>
+      <p style="margin-top:12px">Agent auto-detects OS, CPU, RAM, PM2, IIS, Docker, installed runtimes. Generates config, registers, installs as system service.</p>
 
       <h2>Automation Rules</h2>
-      <p>Narad comes with 7 built-in automation rules. Open <strong>Automation</strong> to manage them:</p>
-      <table>
-        <tr><th>Rule</th><th>Trigger</th><th>Action</th></tr>
-        <tr><td>CPU Spike Recovery</td><td>CPU > 90% for 60s</td><td>Scale PM2 → Notify</td></tr>
-        <tr><td>Memory Leak Recovery</td><td>RAM > 85% for 5min</td><td>Notify → Restart → Notify</td></tr>
-        <tr><td>Disk Low Space</td><td>Disk > 85%</td><td>Rotate logs → Notify</td></tr>
-        <tr><td>Tunnel Down</td><td>Tunnel failed</td><td>Reconnect → Failover</td></tr>
-        <tr><td>SSL Expiring</td><td>Expires < 7 days</td><td>Auto-renew → Notify</td></tr>
-        <tr><td>PM2 Crash</td><td>Process crashed</td><td>Auto-restart → Notify</td></tr>
-      </table>
+      <table><tr><th>Rule</th><th>Trigger</th><th>Action</th></tr><tr><td>CPU Spike</td><td>CPU > 90%</td><td>Scale PM2 → Notify</td></tr><tr><td>Memory Leak</td><td>RAM > 85%</td><td>Notify → Restart</td></tr><tr><td>Disk Low</td><td>Disk > 85%</td><td>Rotate logs → Notify</td></tr><tr><td>Tunnel Down</td><td>Failed</td><td>Reconnect → Failover</td></tr><tr><td>SSL Expiring</td><td>< 7 days</td><td>Auto-renew → Notify</td></tr><tr><td>PM2 Crash</td><td>Crashed</td><td>Auto-restart → Notify</td></tr></table>
 
-      <h2>MCP Integration (AI Assistants)</h2>
-      <p>Narad includes an MCP server with 34 tools for AI coding assistants. Configure it in your AI assistant's MCP settings:</p>
-      <div class="code-block"><code>{<br>  "mcpServers": {<br>    "narad": {<br>      "command": "narad-mcp",<br>      "env": {<br>        "NARAD_NCC_URL": "http://localhost:8080",<br>        "NARAD_NCC_TOKEN": "your-jwt-token"<br>      }<br>    }<br>  }<br>}</code></div>
-      <p style="margin-top:12px">Supported: Claude Code, OpenCode, Cursor, Windsurf, Antigravity, Codex, VS Code, Continue, ZCode, Kimi Code.</p>
-
-      <h2>Backup & Restore</h2>
-      <p>Narad automatically creates daily backups of configuration and registry data. Navigate to <strong>Diagnostics → Backup</strong> to create manual backups, view backup history, and restore from any point.</p>
+      <h2>MCP Integration</h2>
+      <p>Configure in your AI assistant's MCP settings:</p>
+      <div class="code-block"><code>{<br>  "mcpServers": {<br>    "narad": {<br>      "command": "narad-mcp",<br>      "env": {<br>        "NARAD_NCC_URL": "http://localhost:8080",<br>        "NARAD_NCC_TOKEN": "your-token"<br>      }<br>    }<br>  }<br>}</code></div>
+      <p style="margin-top:12px">Supports: Claude Code, OpenCode, Cursor, Windsurf, Antigravity, Codex, VS Code, Continue, ZCode, Kimi Code.</p>
 
       <h2>Default Ports</h2>
-      <table>
-        <tr><th>Service</th><th>Port</th><th>Protocol</th></tr>
-        <tr><td>NCC Dashboard</td><td>8080</td><td>HTTP/HTTPS</td></tr>
-        <tr><td>NCC gRPC (Agents)</td><td>8443</td><td>gRPC + mTLS</td></tr>
-        <tr><td>PostgreSQL</td><td>5432</td><td>TCP (local only)</td></tr>
-        <tr><td>Redis</td><td>6379</td><td>TCP (local only)</td></tr>
-        <tr><td>NATS</td><td>4222</td><td>TCP (local only)</td></tr>
-        <tr><td>Prometheus</td><td>9090</td><td>HTTP</td></tr>
-        <tr><td>Grafana</td><td>3000</td><td>HTTP</td></tr>
-        <tr><td>Agent Proxy</td><td>9000</td><td>TCP (localhost)</td></tr>
-        <tr><td>WireGuard</td><td>51820</td><td>UDP</td></tr>
-      </table>
+      <table><tr><th>Service</th><th>Port</th></tr><tr><td>NCC Dashboard</td><td>8080</td></tr><tr><td>NCC gRPC (Agents)</td><td>8443</td></tr><tr><td>PostgreSQL</td><td>5432</td></tr><tr><td>Redis</td><td>6379</td></tr><tr><td>NATS</td><td>4222</td></tr><tr><td>Prometheus</td><td>9090</td></tr><tr><td>Grafana</td><td>3000</td></tr><tr><td>Agent Proxy</td><td>9000</td></tr><tr><td>WireGuard</td><td>51820</td></tr></table>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="container">
-    <div class="footer-links">
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#guide">Guide</a>
-      <a href="https://github.com/rohitmore3192/narad">GitHub</a>
-      <a href="https://github.com/rohitmore3192/narad/tree/main/00_Project">Docs</a>
-    </div>
+    <div class="footer-links"><a href="#features">Features</a><a href="#install">Install</a><a href="#guide">Guide</a><a href="https://github.com/rohitmore3192/narad">GitHub</a><a href="https://github.com/rohitmore3192/narad/tree/main/00_Project">Docs</a></div>
     <p class="footer-text">Narad Engine — Open Source (MIT)</p>
   </div>
 </footer>
 
 <script>
-// Scroll reveal
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) entry.target.classList.add('visible');
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+var theme = localStorage.getItem('narad-theme') || 'dark';
+document.documentElement.className = theme;
 
-// Tab switcher
+function toggleTheme() {
+  var html = document.documentElement;
+  html.className = html.className === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('narad-theme', html.className);
+}
+
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+
 function showTab(os) {
-  document.querySelectorAll('.install-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.install-tab').forEach(function(t) { t.classList.remove('active'); });
   event.target.classList.add('active');
   document.getElementById('tab-linux').style.display = os === 'linux' ? 'block' : 'none';
   document.getElementById('tab-windows').style.display = os === 'windows' ? 'block' : 'none';
 }
 
-// Copy code
 function copyCode(text) {
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = event.target;
-    btn.textContent = 'Copied!';
-    setTimeout(() => btn.textContent = 'Copy', 2000);
+  navigator.clipboard.writeText(text).then(function() {
+    event.target.textContent = 'Copied!';
+    setTimeout(function() { event.target.textContent = 'Copy'; }, 2000);
   });
 }
 
-// Nav scroll effect
-window.addEventListener('scroll', () => {
-  const nav = document.querySelector('.nav');
-  nav.style.boxShadow = window.scrollY > 10 ? '0 4px 20px rgba(0,0,0,0.3)' : 'none';
+window.addEventListener('scroll', function() {
+  document.querySelector('.nav').style.boxShadow = window.scrollY > 10 ? '0 4px 20px rgba(0,0,0,0.2)' : 'none';
 });
 </script>
 
