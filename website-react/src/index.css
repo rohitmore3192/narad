@@ -5,3 +5,29 @@
 body { margin:0; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 html { scroll-behavior:smooth; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+@keyframes float-delayed {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-20px) scale(1.03); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59,130,246,0.1); }
+  50% { box-shadow: 0 0 40px rgba(59,130,246,0.3); }
+}
+@keyframes border-glow {
+  0%, 100% { border-color: rgba(59,130,246,0.1); }
+  50% { border-color: rgba(59,130,246,0.4); }
+}
+.animate-float { animation: float 20s ease-in-out infinite; }
+.animate-float-delayed { animation: float-delayed 15s ease-in-out infinite; }
+.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+.animate-border-glow { animation: border-glow 3s ease-in-out infinite; }
+
+.perspective-3d { perspective: 1000px; }
+.preserve-3d { transform-style: preserve-3d; }
+.rotate-3d-card { transform: rotateX(2deg) rotateY(-2deg); transition: transform 0.3s ease-out; }
+.rotate-3d-card:hover { transform: rotateX(0deg) rotateY(0deg) scale(1.02); }

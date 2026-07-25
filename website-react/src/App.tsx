@@ -1,17 +1,37 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import { Routes, Route, Link, useLocation } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import Lenis from 'lenis'
 
 type Theme = 'dark' | 'light'
 
-// Particle Hero
-function ParticleHero({ theme }: { theme: Theme }) {
+// 3D Floating Orbs Background
+function FloatingOrbs() {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {[
+        { size: 600, color: 'rgba(59,130,246,0.03)', x: '10%', y: '20%', dur: 20, delay: 0 },
+        { size: 400, color: 'rgba(139,92,246,0.04)', x: '80%', y: '60%', dur: 25, delay: 2 },
+        { size: 500, color: 'rgba(6,182,212,0.03)', x: '50%', y: '80%', dur: 22, delay: 5 },
+        { size: 300, color: 'rgba(34,197,94,0.03)', x: '70%', y: '10%', dur: 18, delay: 8 },
+        { size: 450, color: 'rgba(245,158,11,0.02)', x: '30%', y: '50%', dur: 24, delay: 3 },
+      ].map((orb, i) => (
+        <div key={i} className="absolute rounded-full blur-3xl animate-float"
+          style={{ width: orb.size, height: orb.size, background: `radial-gradient(circle, ${orb.color}, transparent 70%)`,
+            left: orb.x, top: orb.y, animationDuration: `${orb.dur}s`, animationDelay: `${orb.delay}s` }} />
+      ))}
+    </div>
+  )
+}
+
+// Particle Hero with glowing connections
+function ParticleHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const particles = useMemo(() => Array.from({ length: 60 }, (_, i) => ({
-    x: Math.random() * 100, y: Math.random() * 100, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
-    size: Math.random()*2+0.5, type: ['server','app','db','tunnel','port','pm2','iis','docker'][i%8],
-    hue: [210,260,160,30,280,200,40,180][i%8]
+  const particles = useMemo(() => Array.from({ length: 80 }, (_, i) => ({
+    x: Math.random() * 100, y: Math.random() * 100,
+    vx: (Math.random()-0.5)*0.4, vy: (Math.random()-0.5)*0.4,
+    size: Math.random()*2.5+0.5, hue: [210,260,160,30,280,200,40,180][i%8],
+    type: ['server','app','db','tunnel','port','pm2','iis','docker'][i%8]
   })), [])
 
   useEffect(() => {
@@ -19,36 +39,57 @@ function ParticleHero({ theme }: { theme: Theme }) {
     const ctx = canvas.getContext('2d')!; let raf: number
     const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight }
     resize(); window.addEventListener('resize', resize)
-    const connected = new Set<string>()
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
+      // Glow effect
+      ctx.shadowBlur = 15; ctx.shadowColor = 'rgba(59,130,246,0.3)'
       particles.forEach((p, i) => {
         p.x += p.vx; p.y += p.vy
         if (p.x < 0 || p.x > 100) p.vx *= -1; if (p.y < 0 || p.y > 100) p.vy *= -1
         const px = (p.x/100) * canvas.width; const py = (p.y/100) * canvas.height
-        ctx.beginPath(); ctx.arc(px, py, p.size, 0, Math.PI*2)
-        ctx.fillStyle = connected.has(`${i}`) ? `hsla(${p.hue},80%,65%,0.8)` : `hsla(${p.hue},60%,50%,0.3)`
-        ctx.fill()
 
+        // Glow circle
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, p.size*3)
+        grad.addColorStop(0, `hsla(${p.hue},80%,65%,0.6)`); grad.addColorStop(1, `hsla(${p.hue},80%,65%,0)`)
+        ctx.beginPath(); ctx.arc(px, py, p.size*3, 0, Math.PI*2); ctx.fillStyle = grad; ctx.fill()
+
+        // Core
+        ctx.beginPath(); ctx.arc(px, py, p.size, 0, Math.PI*2)
+        ctx.fillStyle = `hsla(${p.hue},80%,65%,0.9)`; ctx.fill()
+
+        // Connections with glow
         particles.slice(i+1).forEach((p2, j) => {
-          const dx = (p.x - p2.x)/100*canvas.width; const dy = (p.y - p2.y)/100*canvas.height
+          const dx = (p.x-p2.x)/100*canvas.width; const dy = (p.y-p2.y)/100*canvas.height
           const dist = Math.sqrt(dx*dx+dy*dy)
-          if (dist < 150) {
-            const key = `${i}-${i+1+j}`
+          if (dist < 180) {
             ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo((p2.x/100)*canvas.width, (p2.y/100)*canvas.height)
-            ctx.strokeStyle = `hsla(210,60%,50%,${0.15*(1-dist/150)})`; ctx.lineWidth = 0.5; ctx.stroke()
-            connected.add(key)
+            const alpha = 0.2*(1-dist/180)
+            ctx.strokeStyle = `hsla(210,60%,50%,${alpha})`; ctx.lineWidth = 0.5
+            ctx.shadowBlur = 8; ctx.shadowColor = `hsla(210,60%,50%,${alpha})`
+            ctx.stroke()
           }
         })
+        ctx.shadowBlur = 0
       })
       raf = requestAnimationFrame(animate)
     }
-    animate()
-    return () => cancelAnimationFrame(raf)
+    animate(); return () => cancelAnimationFrame(raf)
   }, [particles])
 
-  return <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" style={{ opacity: 0.5 }} />
+  return <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-0" style={{ opacity: 0.7 }} />
+}
+
+// 3D Isometric Card with perspective
+function IsometricCard({ children, className = '', style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  return (
+    <motion.div className={`${className}`} style={{ perspective: '1000px', ...style }}
+      whileHover={{ rotateX: 2, rotateY: -2, scale: 1.02 }} transition={{ duration: 0.3 }}>
+      <div className="w-full h-full" style={{ transformStyle: 'preserve-3d' }}>
+        {children}
+      </div>
+    </motion.div>
+  )
 }
 
 // Terminal animation
@@ -91,8 +132,9 @@ function LandingPage({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => 
       </nav>
 
       {/* ====== HERO ====== */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <ParticleHero theme={theme} />
+      <section className="relative h-screen flex items-center justify-center overflow-hidden bg-[#05070A]">
+        <ParticleHero />
+        <FloatingOrbs />
         <motion.div style={{ opacity }} className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center z-10">
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 0.8 }}
@@ -164,6 +206,126 @@ function LandingPage({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => 
                 <motion.div whileHover={{ scale: 1.1 }} className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 inline-flex items-center justify-center text-white font-extrabold text-xl mb-4">{s.n}</motion.div>
                 <h3 className="font-bold text-white mb-2">{s.t}</h3>
                 <p className="text-sm text-gray-500">{s.d}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ====== TOPOLOGY DIAGRAM ====== */}
+      <section className="py-32 bg-[#0A0E13] overflow-hidden">
+        <div className="max-w-6xl mx-auto px-8 text-center">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-16">
+            <div className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400 mb-6">Architecture</div>
+            <h2 className="text-[clamp(32px,4vw,48px)] font-black tracking-[-2px] mb-4">Infrastructure Operating System</h2>
+            <p className="text-gray-500 text-lg">Five planes. One platform. Every server, application, and tunnel connected.</p>
+          </motion.div>
+
+          {/* Animated topology SVG */}
+          <svg viewBox="0 0 900 500" className="w-full max-w-4xl mx-auto">
+            {/* UX Plane */}
+            <motion.rect x="20" y="10" width="860" height="65" rx="10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+              fill="rgba(59,130,246,0.05)" stroke="rgba(59,130,246,0.2)" strokeWidth="1" />
+            <motion.text x="450" y="36" textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="700" letterSpacing="2" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>USER EXPERIENCE</motion.text>
+            {[{x:100,l:'Dashboard'},{x:250,l:'Operations Center'},{x:430,l:'AI Copilot'},{x:600,l:'PM2 Manager'},{x:760,l:'Knowledge Graph'}].map((n,i) => (
+              <motion.g key={n.l} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i*0.1 }}>
+                <rect x={n.x-45} y="46" width="90" height="22" rx="6" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.2)" strokeWidth="1" />
+                <text x={n.x} y="61" textAnchor="middle" fill="#60A5FA" fontSize="9" fontWeight="600">{n.l}</text>
+              </motion.g>
+            ))}
+
+            {/* Control Plane */}
+            <motion.rect x="20" y="100" width="860" height="80" rx="10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
+              fill="rgba(139,92,246,0.05)" stroke="rgba(139,92,246,0.2)" strokeWidth="1" />
+            <motion.text x="450" y="122" textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="700" letterSpacing="2" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>CONTROL PLANE</motion.text>
+            {[{x:100,l:'NCC'},{x:220,l:'NIR Registry'},{x:370,l:'Scheduler'},{x:510,l:'Desired State'},{x:650,l:'Event Bus'},{x:780,l:'AI Engine'}].map((n,i) => (
+              <motion.g key={n.l} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3+i*0.08 }}>
+                <rect x={n.x-42} y="140" width="84" height="28" rx="6" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.2)" strokeWidth="1" />
+                <text x={n.x} y="158" textAnchor="middle" fill="#A78BFA" fontSize="8" fontWeight="600">{n.l}</text>
+              </motion.g>
+            ))}
+
+            {/* Execution Plane */}
+            <motion.rect x="20" y="210" width="860" height="80" rx="10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }}
+              fill="rgba(34,197,94,0.05)" stroke="rgba(34,197,94,0.2)" strokeWidth="1" />
+            <motion.text x="450" y="232" textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="700" letterSpacing="2" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>EXECUTION PLANE</motion.text>
+            {[{x:100,l:'Agent'},{x:220,l:'PM2'},{x:310,l:'IIS'},{x:400,l:'Docker'},{x:510,l:'WireGuard'},{x:640,l:'Proxy'},{x:760,l:'Port Mgr'}].map((n,i) => (
+              <motion.g key={n.l} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5+i*0.08 }}>
+                <rect x={n.x-35} y="250" width="70" height="28" rx="6" fill="rgba(34,197,94,0.1)" stroke="rgba(34,197,94,0.2)" strokeWidth="1" />
+                <text x={n.x} y="268" textAnchor="middle" fill="#4ADE80" fontSize="8" fontWeight="600">{n.l}</text>
+              </motion.g>
+            ))}
+
+            {/* Infra Plane */}
+            <motion.rect x="20" y="320" width="410" height="65" rx="10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }}
+              fill="rgba(6,182,212,0.05)" stroke="rgba(6,182,212,0.2)" strokeWidth="1" />
+            <motion.text x="225" y="342" textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="700" letterSpacing="2" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>INFRASTRUCTURE</motion.text>
+            {[{x:60,l:'Servers'},{x:170,l:'Network'},{x:280,l:'Storage'},{x:380,l:'Cloud'}].map((n,i) => (
+              <motion.g key={n.l} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7+i*0.08 }}>
+                <rect x={n.x-32} y="356" width="64" height="22" rx="6" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.2)" strokeWidth="1" />
+                <text x={n.x} y="371" textAnchor="middle" fill="#22D3EE" fontSize="8" fontWeight="600">{n.l}</text>
+              </motion.g>
+            ))}
+
+            {/* AI Plane */}
+            <motion.rect x="470" y="320" width="410" height="65" rx="10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }}
+              fill="rgba(245,158,11,0.05)" stroke="rgba(245,158,11,0.2)" strokeWidth="1" />
+            <motion.text x="675" y="342" textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="700" letterSpacing="2" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>AI PLANE</motion.text>
+            {[{x:510,l:'RCA'},{x:610,l:'Predictive'},{x:720,l:'Auto Heal'},{x:830,l:'Knowledge'}].map((n,i) => (
+              <motion.g key={n.l} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7+i*0.08 }}>
+                <rect x={n.x-30} y="356" width="60" height="22" rx="6" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.2)" strokeWidth="1" />
+                <text x={n.x} y="371" textAnchor="middle" fill="#FBBF24" fontSize="8" fontWeight="600">{n.l}</text>
+              </motion.g>
+            ))}
+
+            {/* Connecting lines between planes */}
+            {[0.25,0.5,0.75].map((ratio, i) => (
+              <motion.line key={i} x1={100+ratio*800} y1={75} x2={100+ratio*800} y2={100}
+                initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 0.3 }}
+                viewport={{ once: true }} transition={{ delay: 1+i*0.15, duration: 0.4 }}
+                stroke="#3B82F6" strokeWidth="1" strokeDasharray="4,4" />
+            ))}
+            {[0.2,0.4,0.6,0.8].map((ratio, i) => (
+              <motion.line key={'c'+i} x1={100+ratio*800} y1={180} x2={100+ratio*800} y2={210}
+                initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 0.3 }}
+                viewport={{ once: true }} transition={{ delay: 1.3+i*0.1, duration: 0.4 }}
+                stroke="#8B5CF6" strokeWidth="1" strokeDasharray="4,4" />
+            ))}
+          </svg>
+        </div>
+      </section>
+
+      {/* ====== INFRASTRUCTURE OBJECTS ====== */}
+      <section className="py-32">
+        <div className="max-w-6xl mx-auto px-8 text-center">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-16">
+            <div className="text-xs font-bold uppercase tracking-[0.3em] text-emerald-400 mb-6">Infrastructure Objects</div>
+            <h2 className="text-[clamp(32px,4vw,48px)] font-black tracking-[-2px] mb-4">Every entity is connected</h2>
+            <p className="text-gray-500 text-lg max-w-lg mx-auto">Servers, applications, databases, tunnels — all managed as objects in a unified registry with full lifecycle tracking.</p>
+          </motion.div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {[
+              {n:'Server',c:'bg-blue-500/10 border-blue-500/20 text-blue-400',i:'🖥'},
+              {n:'Application',c:'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',i:'📱'},
+              {n:'PM2 Process',c:'bg-purple-500/10 border-purple-500/20 text-purple-400',i:'📦'},
+              {n:'IIS Site',c:'bg-amber-500/10 border-amber-500/20 text-amber-400',i:'🌐'},
+              {n:'Docker',c:'bg-cyan-500/10 border-cyan-500/20 text-cyan-400',i:'🐳'},
+              {n:'WireGuard',c:'bg-green-500/10 border-green-500/20 text-green-400',i:'🔒'},
+              {n:'Port',c:'bg-pink-500/10 border-pink-500/20 text-pink-400',i:'🔌'},
+              {n:'SSL Cert',c:'bg-orange-500/10 border-orange-500/20 text-orange-400',i:'🛡'},
+              {n:'Database',c:'bg-sky-500/10 border-sky-500/20 text-sky-400',i:'🗄'},
+              {n:'Redis',c:'bg-red-500/10 border-red-500/20 text-red-400',i:'⚡'},
+              {n:'Tunnel Link',c:'bg-indigo-500/10 border-indigo-500/20 text-indigo-400',i:'🔗'},
+              {n:'Deployment',c:'bg-teal-500/10 border-teal-500/20 text-teal-400',i:'🚀'},
+              {n:'Traffic Route',c:'bg-rose-500/10 border-rose-500/20 text-rose-400',i:'🛣'},
+              {n:'Domain',c:'bg-lime-500/10 border-lime-500/20 text-lime-400',i:'🌍'},
+              {n:'Network',c:'bg-violet-500/10 border-violet-500/20 text-violet-400',i:'📡'},
+            ].map((obj, i) => (
+              <motion.div key={obj.n} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: i*0.05 }} whileHover={{ y: -3, scale: 1.03 }}
+                className={`${obj.c} border rounded-2xl p-5 text-center transition-all cursor-default`}>
+                <div className="text-2xl mb-2">{obj.i}</div>
+                <div className="text-sm font-semibold">{obj.n}</div>
               </motion.div>
             ))}
           </div>
