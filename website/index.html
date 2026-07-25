@@ -131,6 +131,30 @@ footer{border-top:1px solid rgba(255,255,255,.04);padding:40px 0;text-align:cent
 footer a{color:#94A3B8;text-decoration:none;margin:0 12px}
 footer a:hover{color:#fff}
 
+.perf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:900px;margin:0 auto}
+.perf-card{background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:36px 20px;text-align:center;transition:all .3s;position:relative;overflow:hidden;cursor:default}
+.perf-card::before{content:'';position:absolute;inset:0;border-radius:18px;opacity:0;transition:opacity .4s;z-index:0;background:radial-gradient(circle at 50% 0%,rgba(59,130,246,.12) 0%,transparent 60%)}
+.perf-card:hover::before{opacity:1}
+.perf-card:hover{border-color:rgba(59,130,246,.25);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.perf-card:hover .perf-value{background:linear-gradient(135deg,#3B82F6,#8B5CF6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.perf-card .perf-icon{font-size:26px;margin-bottom:14px;position:relative;z-index:1}
+.perf-card .perf-value{font-size:38px;font-weight:900;letter-spacing:-1px;transition:all .4s;position:relative;z-index:1}
+.perf-card .perf-unit{font-size:16px;font-weight:600;color:#64748B}
+.perf-card .perf-label{font-size:12px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px;position:relative;z-index:1}
+.animate-in{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.animate-in.visible{opacity:1;transform:translateY(0)}
+.before-after-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:850px;margin:0 auto}
+.comp-card li{display:flex;align-items:flex-start;gap:10px}
+.comp-card li .bullet{flex-shrink:0;width:18px;height:18px;margin-top:1px}
+.topology-section{text-align:center}
+.topology-section svg{max-width:700px;width:100%;height:auto}
+@keyframes dashMove{to{stroke-dashoffset:-40}}
+@keyframes dotDash{from{stroke-dashoffset:0}to{stroke-dashoffset:-30}}
+.topo-line{stroke-dasharray:8 6;animation:dashMove 1.5s linear infinite}
+.topo-dot-offset{stroke-dasharray:0 30;stroke-linecap:round;animation:dotDash 2s linear infinite}
+.topo-node-text{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;fill:#E2E8F0}
+.topo-encrypt-text{font-family:'JetBrains Mono',monospace;font-size:9px;fill:#64748B}
+
 @media(max-width:768px){
   .container{padding:0 20px}
   .nav-links{display:none}
@@ -139,6 +163,8 @@ footer a:hover{color:#fff}
   .comparison{grid-template-columns:1fr}
   .tech-grid{grid-template-columns:1fr}
   .cards{grid-template-columns:1fr}
+  .perf-grid{grid-template-columns:repeat(2,1fr)}
+  .before-after-grid{grid-template-columns:1fr}
   .hero h1{font-size:clamp(32px,8vw,48px)}
 }
 </style>
@@ -194,19 +220,144 @@ footer a:hover{color:#fff}
   </div>
 </section>
 
-<section id="features">
-  <div class="container">
-    <div class="section-tag">Capabilities</div>
-    <h2 class="section-title">Everything you need</h2>
-    <p class="section-sub">One platform replaces your entire toolchain — PM2 dashboard, IIS Manager, Docker CLI, WireGuard configs, and five monitoring tools.</p>
-    <div class="cards">
-      <div class="card"><div class="card-icon" style="background:rgba(59,130,246,.1);color:#3B82F6">&#x1F5A5;</div><h3>Universal Server Management</h3><p>Auto-discover servers across Windows and Linux. Real-time health monitoring at 250ms intervals. Hardware inventory — CPU, RAM, disk, network — all in one dashboard.</p></div>
-      <div class="card"><div class="card-icon" style="background:rgba(139,92,246,.1);color:#8B5CF6">&#x1F4E6;</div><h3>Process & Runtime Control</h3><p>PM2, IIS, Docker, Windows Services — unified interface. Start, stop, restart, scale, view logs, and deploy across your entire fleet. 21 plugins across 6 categories.</p></div>
-      <div class="card"><div class="card-icon" style="background:rgba(34,197,94,.1);color:#22C55E">&#x1F512;</div><h3>Encrypted WireGuard Tunnels</h3><p>Zero-trust mesh across LAN, WAN, or internet. No inbound firewall ports. mTLS 1.3 everywhere. Auto-failover to backup tunnels. 40µs encryption overhead.</p></div>
-      <div class="card"><div class="card-icon" style="background:rgba(6,182,212,.1);color:#06B6D4">&#x1F916;</div><h3>AI Infrastructure Copilot</h3><p>20 specialized AI agents. Natural language queries. RCA analysis. Capacity predictions. Optimization recommendations. 34 MCP tools for AI coding assistants.</p></div>
-      <div class="card"><div class="card-icon" style="background:rgba(245,158,11,.1);color:#F59E0B">&#x26A1;</div><h3>Self-Healing Automation</h3><p>CPU spikes? Auto-scale. Tunnel down? Failover. SSL expiring? Auto-renew. PM2 crash? Restart. 7 built-in automation rules. Infrastructure manages itself.</p></div>
-      <div class="card"><div class="card-icon" style="background:rgba(236,72,153,.1);color:#EC4899">&#x1F4CA;</div><h3>Infrastructure Knowledge Graph</h3><p>Complete dependency graph of every entity. Instant blast radius analysis. Find all apps depending on Redis. See what breaks if a server goes down. One query.</p></div>
+<section id="performance">
+  <div class="container" style="text-align:center">
+    <div class="section-tag">Performance</div>
+    <h2 class="section-title">Engineered for speed</h2>
+    <p class="section-sub" style="margin-left:auto;margin-right:auto">Narad's tunnel fabric delivers near-line-rate throughput with negligible overhead.</p>
+    <div class="perf-grid">
+      <div class="perf-card animate-in">
+        <div class="perf-icon">&#x26A1;</div>
+        <div class="perf-value" style="color:#3B82F6"><span class="count-up" data-target="40">0</span><span class="perf-unit">&micro;s</span></div>
+        <div class="perf-label">Latency</div>
+      </div>
+      <div class="perf-card animate-in">
+        <div class="perf-icon">&#x1F4E1;</div>
+        <div class="perf-value" style="color:#22C55E"><span class="count-up" data-target="940">0</span><span class="perf-unit">Mbps</span></div>
+        <div class="perf-label">Throughput</div>
+      </div>
+      <div class="perf-card animate-in">
+        <div class="perf-icon">&#x1F4E6;</div>
+        <div class="perf-value" style="color:#8B5CF6"><span class="count-up-dec" data-target="0001">0</span><span class="perf-unit">%</span></div>
+        <div class="perf-label">Packet Loss</div>
+      </div>
+      <div class="perf-card animate-in">
+        <div class="perf-icon">&#x1F9F2;</div>
+        <div class="perf-value" style="color:#06B6D4"><span class="count-up" data-target="0">0</span><span class="perf-unit">%</span></div>
+        <div class="perf-label">Overhead</div>
+      </div>
     </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="container" style="text-align:center">
+    <div class="section-tag">Comparison</div>
+    <h2 class="section-title">Before vs After</h2>
+    <p class="section-sub" style="margin-left:auto;margin-right:auto">See what changes when you switch to Narad.</p>
+    <div class="before-after-grid">
+      <div class="comp-card bad animate-in">
+        <h3 style="color:#EF4444">&#x2715; Without Narad</h3>
+        <ul>
+          <li><span class="bullet" style="color:#EF4444">&#x2715;</span>Direct IP connections</li>
+          <li><span class="bullet" style="color:#EF4444">&#x2715;</span>Open firewall ports</li>
+          <li><span class="bullet" style="color:#EF4444">&#x2715;</span>Manual WireGuard config</li>
+          <li><span class="bullet" style="color:#EF4444">&#x2715;</span>10 dashboards</li>
+          <li><span class="bullet" style="color:#EF4444">&#x2715;</span>No visibility</li>
+        </ul>
+      </div>
+      <div class="comp-card good animate-in">
+        <h3 style="color:#22C55E">&#x2713; With Narad</h3>
+        <ul>
+          <li><span class="bullet" style="color:#22C55E">&#x2713;</span>Service names not IPs</li>
+          <li><span class="bullet" style="color:#22C55E">&#x2713;</span>Zero inbound ports</li>
+          <li><span class="bullet" style="color:#22C55E">&#x2713;</span>Auto WireGuard mesh</li>
+          <li><span class="bullet" style="color:#22C55E">&#x2713;</span>One dashboard</li>
+          <li><span class="bullet" style="color:#22C55E">&#x2713;</span>Full topology map</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="topology" class="topology-section">
+  <div class="container">
+    <div class="section-tag">Architecture</div>
+    <h2 class="section-title">Secure Topology</h2>
+    <p class="section-sub" style="margin-left:auto;margin-right:auto">All traffic encrypted through WireGuard + mTLS 1.3. Zero open ports across the entire mesh.</p>
+    <svg viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg" style="max-width:700px;width:100%">
+      <defs>
+        <radialGradient id="nccGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#3B82F6" stop-opacity=".3"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>
+        <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#8B5CF6" stop-opacity=".2"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+        <filter id="shadow"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#3B82F6" flood-opacity=".5"/></filter>
+        <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="3" fill="#3B82F6"/></marker>
+      </defs>
+      <circle cx="350" cy="200" r="80" fill="url(#nccGlow)" opacity=".5"/>
+      <circle cx="350" cy="200" r="28" fill="#0F172A" stroke="#3B82F6" stroke-width="2.5" filter="url(#shadow)"/>
+      <text x="350" y="196" text-anchor="middle" class="topo-node-text" fill="#60A5FA" font-size="9" font-weight="700">NCC</text>
+      <text x="350" y="209" text-anchor="middle" class="topo-node-text" fill="#60A5FA" font-size="9" font-weight="700">Hub</text>
+
+      <g>
+        <line x1="120" y1="130" x2="322" y2="186" stroke="#3B82F6" stroke-width="1" stroke-dasharray="8 6" opacity=".5"/>
+        <circle cx="0" cy="0" r="6" fill="#3B82F6" opacity=".9">
+          <animateMotion dur="2.5s" repeatCount="indefinite" path="M120,130 L322,186"/>
+        </circle>
+        
+        <line x1="560" y1="110" x2="378" y2="186" stroke="#3B82F6" stroke-width="1" stroke-dasharray="8 6" opacity=".5"/>
+        <circle cx="0" cy="0" r="6" fill="#3B82F6" opacity=".9">
+          <animateMotion dur="3s" repeatCount="indefinite" path="M560,110 L378,186"/>
+        </circle>
+        
+        <line x1="100" y1="290" x2="322" y2="214" stroke="#3B82F6" stroke-width="1" stroke-dasharray="8 6" opacity=".5"/>
+        <circle cx="0" cy="0" r="6" fill="#3B82F6" opacity=".9">
+          <animateMotion dur="2.8s" repeatCount="indefinite" path="M100,290 L322,214"/>
+        </circle>
+        
+        <line x1="580" y1="280" x2="378" y2="214" stroke="#3B82F6" stroke-width="1" stroke-dasharray="8 6" opacity=".5"/>
+        <circle cx="0" cy="0" r="6" fill="#3B82F6" opacity=".9">
+          <animateMotion dur="3.2s" repeatCount="indefinite" path="M580,280 L378,214"/>
+        </circle>
+      </g>
+
+      <g>
+        <circle cx="90" cy="110" r="44" fill="url(#nodeGlow)" opacity=".6"/>
+        <rect x="70" y="90" width="40" height="40" rx="10" fill="#0F172A" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="90" y="106" text-anchor="middle" class="topo-node-text" font-size="8">SVR</text>
+        <text x="90" y="118" text-anchor="middle" class="topo-node-text" font-size="8">DB-1</text>
+      </g>
+      <g>
+        <circle cx="590" cy="90" r="44" fill="url(#nodeGlow)" opacity=".6"/>
+        <rect x="570" y="70" width="40" height="40" rx="10" fill="#0F172A" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="590" y="86" text-anchor="middle" class="topo-node-text" font-size="8">SVR</text>
+        <text x="590" y="98" text-anchor="middle" class="topo-node-text" font-size="8">Web-1</text>
+      </g>
+      <g>
+        <circle cx="80" cy="310" r="44" fill="url(#nodeGlow)" opacity=".6"/>
+        <rect x="60" y="290" width="40" height="40" rx="10" fill="#0F172A" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="80" y="306" text-anchor="middle" class="topo-node-text" font-size="8">SVR</text>
+        <text x="80" y="318" text-anchor="middle" class="topo-node-text" font-size="8">Cache</text>
+      </g>
+      <g>
+        <circle cx="600" cy="300" r="44" fill="url(#nodeGlow)" opacity=".6"/>
+        <rect x="580" y="280" width="40" height="40" rx="10" fill="#0F172A" stroke="#8B5CF6" stroke-width="1.5"/>
+        <text x="600" y="296" text-anchor="middle" class="topo-node-text" font-size="8">SVR</text>
+        <text x="600" y="308" text-anchor="middle" class="topo-node-text" font-size="8">AI-1</text>
+      </g>
+
+      <g font-family="'JetBrains Mono',monospace" font-size="8" fill="#64748B">
+        <text x="180" y="145" text-anchor="middle">WireGuard</text>
+        <text x="180" y="157" text-anchor="middle">ChaCha20</text>
+        
+        <text x="510" y="130" text-anchor="middle">WireGuard</text>
+        <text x="510" y="142" text-anchor="middle">ChaCha20</text>
+        
+        <text x="170" y="262" text-anchor="middle">mTLS 1.3</text>
+        <text x="170" y="274" text-anchor="middle">ChaCha20</text>
+        
+        <text x="515" y="258" text-anchor="middle">mTLS 1.3</text>
+        <text x="515" y="270" text-anchor="middle">ChaCha20</text>
+      </g>
+    </svg>
   </div>
 </section>
 
@@ -305,12 +456,58 @@ footer a:hover{color:#fff}
 </footer>
 
 <script>
-// Nav scroll
-window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('scrolled',window.scrollY>10)})
-// Tab switcher
-function showTab(os){document.querySelectorAll('.install-tab').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');document.getElementById('tab-linux').style.display=os==='linux'?'block':'none';document.getElementById('tab-windows').style.display=os==='windows'?'block':'none'}
-// Copy code
-function copyCode(t){navigator.clipboard.writeText(t);var b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',2000)}
+(function(){
+  var nav=document.getElementById('nav');
+  window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>10)});
+
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.querySelector(this.getAttribute('href'));
+      if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}
+    });
+  });
+
+  function countUp(el){
+    var target=parseFloat(el.getAttribute('data-target'));
+    var isDec=el.classList.contains('count-up-dec');
+    var duration=1500;
+    var start=0;
+    var startTime=null;
+    function step(ts){
+      if(!startTime)startTime=ts;
+      var progress=Math.min((ts-startTime)/duration,1);
+      var ease=1-Math.pow(1-progress,3);
+      var current=start+(target-start)*ease;
+      if(isDec){
+        el.textContent='0.'+Math.floor(current).toString().padStart(4,'0');
+      }else{
+        el.textContent=Math.floor(current);
+      }
+      if(progress<1)requestAnimationFrame(step);
+      else{
+        if(isDec)el.textContent='0.'+target.toString().padStart(4,'0');
+        else el.textContent=target;
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        var counters=entry.target.querySelectorAll('.count-up,.count-up-dec');
+        counters.forEach(function(c){countUp(c)});
+        observer.unobserve(entry.target);
+      }
+    });
+  },{threshold:.2});
+
+  document.querySelectorAll('.animate-in').forEach(function(el){observer.observe(el)});
+})();
+
+function showTab(os){document.querySelectorAll('.install-tab').forEach(function(t){t.classList.remove('active')});event.target.classList.add('active');document.getElementById('tab-linux').style.display=os==='linux'?'block':'none';document.getElementById('tab-windows').style.display=os==='windows'?'block':'none'}
+function copyCode(t){navigator.clipboard.writeText(t);var b=event.target;b.textContent='Copied!';setTimeout(function(){b.textContent='Copy'},2000)}
 </script>
 </body>
 </html>
