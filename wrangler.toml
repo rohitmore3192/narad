@@ -1,0 +1,6 @@
+name = "narad"
+compatibility_date = "2025-07-25"
+pages_build_output_dir = "website-react/dist"
+
+[env.production]
+command = "cd website-react && npm install && npm run build"
