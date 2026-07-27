@@ -3,11 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Server, Link2, Building2, Users, Activity,
-  BellRing, ScrollText, SearchCheck, Settings, BookOpen,
-  BrainCircuit, GitFork, Home, Sparkles, TrendingUp, Search,
-  Layers, Brain, Bug, Tag, Box, ShoppingBag, Layout, GitBranch, Zap, Shield,
-  Wrench, Download, Terminal,
-  HelpCircle, MessageCircle,
+  BellRing, Settings,
+  Sparkles, GitBranch, Box, ShoppingBag, Layout, Zap, Shield,
+  Download,
+  HelpCircle,
   Bell, Sun, Moon, ChevronLeft, LogOut,
 } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
@@ -31,43 +30,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth()
 
   const navItems = [
-    { to: '/', icon: Home, label: 'Home' },
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/ai', icon: BrainCircuit, label: 'AI Command' },
-    { to: '/ai-copilot', icon: Sparkles, label: 'AI Copilot' },
-    { to: '/ai-ask', icon: Sparkles, label: 'AI Ask' },
-    { to: '/ai-insight', icon: TrendingUp, label: 'AI Insight' },
-    { to: '/ai-search', icon: Search, label: 'AI Search' },
-    { to: '/topology', icon: GitFork, label: 'Topology' },
     { to: '/operations', icon: Activity, label: 'Operations' },
     { to: '/servers', icon: Server, label: 'Servers' },
     { to: '/pm2', icon: Box, label: 'PM2 Manager' },
     { to: '/connections', icon: Link2, label: 'Connections' },
-    { to: '/organizations', icon: Building2, label: 'Organizations' },
-    { to: '/users', icon: Users, label: 'Users' },
-    { to: '/alerts', icon: BellRing, label: 'Alerts' },
-    { to: '/logs', icon: ScrollText, label: 'Logs' },
-    { to: '/rca', icon: SearchCheck, label: 'RCA' },
-    { to: '/docs', icon: BookOpen, label: 'Documentation' },
-    ...(user?.role === 'super_admin' ? [
-      { to: '/kb-dashboard', icon: Layers, label: 'KB Dashboard' },
-      { to: '/knowledge-base', icon: BookOpen, label: 'KB Browser' },
-      { to: '/architecture', icon: Brain, label: 'Architecture' },
-      { to: '/agent-explorer', icon: BrainCircuit, label: 'AI Agents' },
-      { to: '/faq', icon: MessageCircle, label: 'FAQ' },
-      { to: '/terminology', icon: Tag, label: 'Terminology' },
-      { to: '/troubleshooting', icon: Bug, label: 'Troubleshoot' },
-    ] : []),
-    { to: '/settings', icon: Settings, label: 'Settings' },
-    { to: '/marketplace', icon: ShoppingBag, label: 'Marketplace' },
-    { to: '/blueprints', icon: Layout, label: 'Blueprints' },
-    { to: '/knowledge-graph', icon: GitBranch, label: 'Knowledge Graph' },
+    { to: '/ai-copilot', icon: Sparkles, label: 'AI Copilot' },
     { to: '/automation', icon: Zap, label: 'Automation' },
+    { to: '/blueprints', icon: Layout, label: 'Blueprints' },
+    { to: '/marketplace', icon: ShoppingBag, label: 'Marketplace' },
+    { to: '/knowledge-graph', icon: GitBranch, label: 'Topology' },
     { to: '/guardian', icon: Shield, label: 'Guardian' },
-    { to: '/diagnostics', icon: Activity, label: 'Diagnostics' },
+    { to: '/alerts', icon: BellRing, label: 'Alerts' },
     { to: '/setup', icon: Download, label: 'Install Agent' },
-    { to: '/command-center', icon: Terminal, label: 'Command Center' },
-    { to: '/exec-cc', icon: Wrench, label: 'Exec Dashboard' },
+    { to: '/settings', icon: Settings, label: 'Settings' },
+    ...(user?.role === 'super_admin' ? [
+      { to: '/users', icon: Users, label: 'Users' },
+      { to: '/organizations', icon: Building2, label: 'Orgs' },
+    ] : []),
   ]
 
   return (
@@ -110,7 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.aside>
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 glass border-b border-white/5 flex items-center justify-between px-4 shrink-0">
-            <button onClick={() => navigate('/')} className="text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1"><Home size={12} />Home</button>
+            <button onClick={() => navigate('/dashboard')} className="text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1"><LayoutDashboard size={12} />Dashboard</button>
             <div className="flex items-center gap-2">
               <button className="p-2 rounded-lg hover:bg-white/5 text-gray-400 relative"><Bell size={16} /><span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full" /></button>
               <button onClick={() => setHelpOpen(!helpOpen)} className="p-2 rounded-lg hover:bg-white/5 text-gray-400"><HelpCircle size={16} /></button>
