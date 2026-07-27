@@ -30,6 +30,12 @@ export async function api<T = unknown>(path: string, opts: RequestOptions = {}):
   })
 
   if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.removeItem('narad_token')
+      localStorage.removeItem('narad_user')
+      window.location.href = '/login'
+      throw new Error('Session expired. Please login again.')
+    }
     const err = await res.json().catch(() => ({ error: res.statusText }))
     throw new Error(err.error || err.message || `HTTP ${res.status}`)
   }

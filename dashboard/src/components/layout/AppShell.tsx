@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  LayoutDashboard, Server,
-  Sparkles, Box, ShoppingBag, Shield,
+  LayoutDashboard, Server, Link2,
+  Sparkles, Box, ShoppingBag, Shield, Zap, BellRing,
   Download, Settings,
   HelpCircle,
   Bell, Sun, Moon, ChevronLeft, LogOut,
@@ -32,9 +32,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { to: '/servers', icon: Server, label: 'Servers' },
     { to: '/pm2', icon: Box, label: 'PM2' },
+    { to: '/connections', icon: Link2, label: 'Connections' },
     { to: '/ai-copilot', icon: Sparkles, label: 'AI Copilot' },
+    { to: '/automation', icon: Zap, label: 'Automation' },
     { to: '/marketplace', icon: ShoppingBag, label: 'Marketplace' },
     { to: '/guardian', icon: Shield, label: 'Guardian' },
+    { to: '/alerts', icon: BellRing, label: 'Alerts' },
     { to: '/setup', icon: Download, label: 'Install Agent' },
     { to: '/settings', icon: Settings, label: 'Settings' },
   ]

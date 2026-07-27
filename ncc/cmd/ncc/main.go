@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -429,17 +430,24 @@ func main() {
 	r.Get("/ws", wsHub.HandleWebSocket)
 	r.Get("/api/docs", server.OpenAPISpec)
 
-	// Serve dashboard static files
+	// Serve dashboard as SPA (fallback to index.html for client-side routing)
 	dashboardDir := os.Getenv("NARAD_DASHBOARD_DIR")
 	if dashboardDir == "" {
 		dashboardDir = "dashboard/dist"
 	}
 	if _, err := os.Stat(dashboardDir); err == nil {
-		fileServer := http.FileServer(http.Dir(dashboardDir))
-		r.Handle("/*", fileServer)
-		log.Info().Str("dir", dashboardDir).Msg("Serving dashboard from disk")
+		fs := http.FileServer(http.Dir(dashboardDir))
+		r.Handle("/*", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			path := filepath.Join(dashboardDir, req.URL.Path)
+			if _, err := os.Stat(path); os.IsNotExist(err) {
+				http.ServeFile(w, req, filepath.Join(dashboardDir, "index.html"))
+				return
+			}
+			fs.ServeHTTP(w, req)
+		}))
+		log.Info().Str("dir", dashboardDir).Msg("Serving dashboard with SPA fallback")
 	} else {
-		log.Warn().Str("dir", dashboardDir).Msg("Dashboard directory not found — build with: cd dashboard && npm run build")
+		log.Warn().Str("dir", dashboardDir).Msg("Dashboard directory not found")
 	}
 
 	r.Route("/api/v1", func(r chi.Router) {
