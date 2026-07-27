@@ -5,16 +5,7 @@ import {
   ShoppingBag, Search, Download,
   Database, Activity, Globe, Box, MessageCircle
 } from 'lucide-react'
-
-const BASE = 'http://localhost:9099/api/v2/marketplace'
-
-async function fetchJSON(path: string, opts?: RequestInit) {
-  const token = localStorage.getItem('narad_token')
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  const res = await fetch(`${BASE}${path}`, { headers, ...opts })
-  return res.json()
-}
+import { api } from '../api/client'
 
 const categoryIcons: Record<string, any> = {
   database: Database,
@@ -35,14 +26,14 @@ export function MarketplacePage() {
       const qs = new URLSearchParams()
       if (search) qs.set('search', search)
       if (category) qs.set('category', category)
-      const res = await fetchJSON(`/catalog?${qs}`)
-      return res as { data: any[]; count: number; total: number; categories: string[] }
+      const res = await api<{ data: any[]; count: number; total: number; categories: string[] }>(`/api/v2/marketplace/catalog?${qs}`)
+      return res
     },
   })
 
   const installMut = useMutation({
     mutationFn: async ({ itemId, serverId }: { itemId: string; serverId: string }) => {
-      return fetchJSON('/install', {
+      return api('/api/v2/marketplace/install', {
         method: 'POST',
         body: JSON.stringify({ item_id: itemId, server_id: serverId }),
       })
@@ -144,3 +135,4 @@ export function MarketplacePage() {
     </div>
   )
 }
+
