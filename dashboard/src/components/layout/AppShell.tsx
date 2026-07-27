@@ -2,10 +2,9 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  LayoutDashboard, Server, Link2, Building2, Users, Activity,
-  BellRing, Settings,
-  Sparkles, GitBranch, Box, ShoppingBag, Layout, Zap, Shield,
-  Download,
+  LayoutDashboard, Server,
+  Sparkles, Box, ShoppingBag, Shield,
+  Download, Settings,
   HelpCircle,
   Bell, Sun, Moon, ChevronLeft, LogOut,
 } from 'lucide-react'
@@ -31,23 +30,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/operations', icon: Activity, label: 'Operations' },
     { to: '/servers', icon: Server, label: 'Servers' },
-    { to: '/pm2', icon: Box, label: 'PM2 Manager' },
-    { to: '/connections', icon: Link2, label: 'Connections' },
+    { to: '/pm2', icon: Box, label: 'PM2' },
     { to: '/ai-copilot', icon: Sparkles, label: 'AI Copilot' },
-    { to: '/automation', icon: Zap, label: 'Automation' },
-    { to: '/blueprints', icon: Layout, label: 'Blueprints' },
     { to: '/marketplace', icon: ShoppingBag, label: 'Marketplace' },
-    { to: '/knowledge-graph', icon: GitBranch, label: 'Topology' },
     { to: '/guardian', icon: Shield, label: 'Guardian' },
-    { to: '/alerts', icon: BellRing, label: 'Alerts' },
     { to: '/setup', icon: Download, label: 'Install Agent' },
     { to: '/settings', icon: Settings, label: 'Settings' },
-    ...(user?.role === 'super_admin' ? [
-      { to: '/users', icon: Users, label: 'Users' },
-      { to: '/organizations', icon: Building2, label: 'Orgs' },
-    ] : []),
   ]
 
   return (
