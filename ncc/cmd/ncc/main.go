@@ -429,6 +429,19 @@ func main() {
 	r.Get("/ws", wsHub.HandleWebSocket)
 	r.Get("/api/docs", server.OpenAPISpec)
 
+	// Serve dashboard static files
+	dashboardDir := os.Getenv("NARAD_DASHBOARD_DIR")
+	if dashboardDir == "" {
+		dashboardDir = "dashboard/dist"
+	}
+	if _, err := os.Stat(dashboardDir); err == nil {
+		fileServer := http.FileServer(http.Dir(dashboardDir))
+		r.Handle("/*", fileServer)
+		log.Info().Str("dir", dashboardDir).Msg("Serving dashboard from disk")
+	} else {
+		log.Warn().Str("dir", dashboardDir).Msg("Dashboard directory not found — build with: cd dashboard && npm run build")
+	}
+
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Get("/health", serverHandler.Health)
 		r.Get("/monitoring/health", healthEngine.SystemHealth)

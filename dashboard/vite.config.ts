@@ -20,11 +20,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:9099',
+        target: 'http://localhost:9098',
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://localhost:9099',
+        target: 'ws://localhost:9098',
         ws: true,
       },
     },

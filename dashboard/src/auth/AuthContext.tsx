@@ -10,12 +10,9 @@ interface AuthState {
 }
 
 const fallbackUsers: Record<string, { password: string; mfa: string; role: string }> = {
-  ALGOIQ:   { password: '301105', mfa: '1234', role: 'super_admin' },
-  ALGOIQ01: { password: '301105', mfa: '1234', role: 'admin' },
-  ALGOIQ02: { password: '301105', mfa: '1234', role: 'admin' },
-  ALGOIQ03: { password: '301105', mfa: '1234', role: 'operator' },
-  ALGOIQ04: { password: '301105', mfa: '1234', role: 'developer' },
-  ALGOIQ05: { password: '301105', mfa: '1234', role: 'viewer' },
+  admin:    { password: 'admin', mfa: '1234', role: 'super_admin' },
+  operator: { password: 'admin', mfa: '1234', role: 'operator' },
+  viewer:   { password: 'admin', mfa: '1234', role: 'viewer' },
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -31,10 +28,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (username: string, password: string, mfa: string): Promise<boolean> => {
     setLoading(true); setError(null)
-    const u = username.toUpperCase().trim()
+    const u = username.trim()
 
     try {
-      const res = await authApi.login({ username: u, password, mfa_code: mfa || undefined })
+      const res = await authApi.login({ username: u, email: u, password, mfa_code: mfa || undefined })
       const apiUser: User = { username: u, role: res.data.user.role || 'viewer', email: res.data.user.email, id: res.data.user.id }
       setUser(apiUser); setLoading(false); return true
     } catch {

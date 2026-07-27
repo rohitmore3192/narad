@@ -25,8 +25,9 @@ func (s *SeedService) LoadSeedData(w http.ResponseWriter, r *http.Request) {
 	s.db.Get(&userCount, `SELECT COUNT(*) FROM users`)
 	if userCount == 0 {
 		s.db.Exec(`INSERT INTO users (email, password_hash, display_name, role, is_active, is_email_verified) VALUES
-			('admin@narad.ai', '$2a$12$LJ3m4ys3GZfnYMz8kVsKCOzFZQXNz3xeXz0Kz0Kz0Kz0Kz0Kz0Kz0K', 'Narad Admin', 'super_admin', true, true),
-			('operator@narad.ai', '$2a$12$LJ3m4ys3GZfnYMz8kVsKCOzFZQXNz3xeXz0Kz0Kz0Kz0Kz0Kz0Kz0K', 'Platform Operator', 'operator', true, true)
+			('admin@narad.ai', '$2a$12$OsHsj1W7G1WVN8Nnyr9j4Oac4BdKZgsEqCZNKQZbiOeT5/7o2nLNi', 'Narad Admin', 'super_admin', true, true),
+			('admin', '$2a$12$OsHsj1W7G1WVN8Nnyr9j4Oac4BdKZgsEqCZNKQZbiOeT5/7o2nLNi', 'Administrator', 'super_admin', true, true),
+			('operator@narad.ai', '$2a$12$OsHsj1W7G1WVN8Nnyr9j4Oac4BdKZgsEqCZNKQZbiOeT5/7o2nLNi', 'Platform Operator', 'operator', true, true)
 		ON CONFLICT (email) DO NOTHING`)
 		loaded = append(loaded, "2 users")
 	}

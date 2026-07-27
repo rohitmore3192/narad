@@ -125,7 +125,7 @@ export function LoginPage() {
                   whileFocus={{ scale: 1.01 }}
                   type="text"
                   value={username}
-                  onChange={e => setUsername(e.target.value.toUpperCase())}
+                  onChange={e => setUsername(e.target.value)}
                   placeholder="Enter username"
                   className="w-full px-3 py-2.5 bg-gray-800/50 border border-gray-700/50 rounded-lg text-white text-sm
                     placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30
