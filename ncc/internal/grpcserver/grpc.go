@@ -271,35 +271,53 @@ func loadGRPCTLS() *tls.Config {
 
 // ─── Types ──────────────────────────────────────────
 
+// RegisterAgentReq must match agent.proto field numbers for gRPC wire compatibility
 type RegisterAgentReq struct {
-	AgentID        string
-	Hostname       string
-	OSType         string
-	OSVersion      string
-	AgentVersion   string
-	CPUModel       string
-	CPUCores       int32
-	RAMTotalBytes  int64
-	DiskTotalBytes int64
+	AgentID        string   `protobuf:"bytes,1,opt,name=agent_id,proto3" json:"agent_id,omitempty"`
+	Hostname       string   `protobuf:"bytes,2,opt,name=hostname,proto3" json:"hostname,omitempty"`
+	OSType         string   `protobuf:"bytes,3,opt,name=os_type,proto3" json:"os_type,omitempty"`
+	OSVersion      string   `protobuf:"bytes,4,opt,name=os_version,proto3" json:"os_version,omitempty"`
+	AgentVersion   string   `protobuf:"bytes,5,opt,name=agent_version,proto3" json:"agent_version,omitempty"`
+	CPUModel       string   `protobuf:"bytes,6,opt,name=cpu_model,proto3" json:"cpu_model,omitempty"`
+	CPUCores       int32    `protobuf:"varint,7,opt,name=cpu_cores,proto3" json:"cpu_cores,omitempty"`
+	RAMTotalBytes  int64    `protobuf:"varint,8,opt,name=ram_total_bytes,proto3" json:"ram_total_bytes,omitempty"`
+	DiskTotalBytes int64    `protobuf:"varint,9,opt,name=disk_total_bytes,proto3" json:"disk_total_bytes,omitempty"`
+	IPAddresses    []string `protobuf:"bytes,10,rep,name=ip_addresses,proto3" json:"ip_addresses,omitempty"`
 }
+
+func (m *RegisterAgentReq) Reset()         { *m = RegisterAgentReq{} }
+func (m *RegisterAgentReq) String() string { return fmt.Sprintf("RegisterAgentReq{AgentID:%s}", m.AgentID) }
+func (m *RegisterAgentReq) ProtoMessage()  {}
 
 type RegisterAgentResp struct {
-	SessionToken string
-	Status       string
-	ServerID     string
+	SessionToken string `protobuf:"bytes,1,opt,name=session_token,proto3" json:"session_token,omitempty"`
+	Status       string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	ServerID     string `protobuf:"bytes,3,opt,name=server_id,proto3" json:"server_id,omitempty"`
 }
+
+func (m *RegisterAgentResp) Reset()         { *m = RegisterAgentResp{} }
+func (m *RegisterAgentResp) String() string { return fmt.Sprintf("RegisterAgentResp{Token:%s}", m.SessionToken[:8]) }
+func (m *RegisterAgentResp) ProtoMessage()  {}
 
 type TunnelReq struct {
-	SourceAgentID string
-	TargetAgentID string
-	TargetService string
+	SourceAgentID string `protobuf:"bytes,1,opt,name=source_agent_id,proto3" json:"source_agent_id,omitempty"`
+	TargetAgentID string `protobuf:"bytes,2,opt,name=target_agent_id,proto3" json:"target_agent_id,omitempty"`
+	TargetService string `protobuf:"bytes,3,opt,name=target_service,proto3" json:"target_service,omitempty"`
 }
 
+func (m *TunnelReq) Reset()         { *m = TunnelReq{} }
+func (m *TunnelReq) String() string { return fmt.Sprintf("TunnelReq{From:%s To:%s}", m.SourceAgentID, m.TargetAgentID) }
+func (m *TunnelReq) ProtoMessage()  {}
+
 type TunnelResp struct {
-	TunnelID    string
-	PeerAddress string
-	SessionKey  string
+	TunnelID    string `protobuf:"bytes,1,opt,name=tunnel_id,proto3" json:"tunnel_id,omitempty"`
+	PeerAddress string `protobuf:"bytes,2,opt,name=peer_address,proto3" json:"peer_address,omitempty"`
+	SessionKey  string `protobuf:"bytes,3,opt,name=session_key,proto3" json:"session_key,omitempty"`
 }
+
+func (m *TunnelResp) Reset()         { *m = TunnelResp{} }
+func (m *TunnelResp) String() string { return fmt.Sprintf("TunnelResp{ID:%s}", m.TunnelID[:8]) }
+func (m *TunnelResp) ProtoMessage()  {}
 
 // ─── Helpers ────────────────────────────────────────
 

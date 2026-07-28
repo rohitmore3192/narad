@@ -39,7 +39,7 @@ impl LocalProxy {
         tokio::spawn(async move {
             loop {
                 match listener.accept().await {
-                    Ok((mut stream, addr)) => {
+                    Ok((mut stream, _addr)) => {
                         let routes = routes.clone();
                         tokio::spawn(async move {
                             // Read first line to determine target service
@@ -59,9 +59,12 @@ impl LocalProxy {
 
                                     // Resolve service name
                                     let service_name = host.split('/').next().unwrap_or(host);
-                                    let routes = routes.lock().unwrap();
+                                    let target = {
+                                        let routes = routes.lock().unwrap();
+                                        routes.get(service_name).cloned()
+                                    };
                                     
-                                    if let Some(target) = routes.get(service_name) {
+                                    if let Some(target) = target {
                                         info!("Proxy: {} → {}", service_name, target);
                                         
                                         // Forward to target
@@ -71,7 +74,7 @@ impl LocalProxy {
                                                 
                                                 // Bidirectional copy
                                                 let (mut sr, mut sw) = stream.split();
-                                                let (_ur, mut uw) = upstream.split();
+                                                let (mut _ur, mut uw) = upstream.split();
                                                 
                                                 tokio::select! {
                                                     _ = tokio::io::copy(&mut sr, &mut uw) => {}

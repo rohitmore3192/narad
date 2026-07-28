@@ -207,33 +207,32 @@ fn detect_windows_services() -> Vec<String> {
     svcs
 }
 
-pub fn generate_config(ncc_url: &str, profile: &ServerProfile) -> HashMap<String, serde_yaml::Value> {
-    let mut config = HashMap::new();
+pub fn generate_config(ncc_url: &str, profile: &ServerProfile) -> serde_yaml::Mapping {
+    use serde_yaml::Value;
+    let mut config = serde_yaml::Mapping::new();
 
-    let mut agent = HashMap::new();
-    agent.insert("id".to_string(), serde_yaml::Value::String(format!("agent-{}-{}", profile.hostname, uuid_simple())));
-    agent.insert("name".to_string(), serde_yaml::Value::String(profile.hostname.clone()));
-    config.insert("agent".to_string(), serde_yaml::Value::Mapping(agent));
+    let mut agent = serde_yaml::Mapping::new();
+    agent.insert(Value::String("id".into()), Value::String(format!("agent-{}-{}", profile.hostname, uuid_simple())));
+    agent.insert(Value::String("name".into()), Value::String(profile.hostname.clone()));
+    config.insert(Value::String("agent".into()), Value::Mapping(agent));
 
-    let mut cc = HashMap::new();
-    cc.insert("url".to_string(), serde_yaml::Value::String(format!("https://{}:8443", ncc_url)));
-    config.insert("control_center".to_string(), serde_yaml::Value::Mapping(cc));
+    let mut cc = serde_yaml::Mapping::new();
+    cc.insert(Value::String("url".into()), Value::String(format!("https://{}:8443", ncc_url)));
+    config.insert(Value::String("control_center".into()), Value::Mapping(cc));
 
-    let mut tls = HashMap::new();
-    tls.insert("ca_file".to_string(), serde_yaml::Value::String("/etc/narad/certs/ca.crt".to_string()));
-    tls.insert("cert_file".to_string(), serde_yaml::Value::String("/etc/narad/certs/agent.crt".to_string()));
-    tls.insert("key_file".to_string(), serde_yaml::Value::String("/etc/narad/certs/agent.key".to_string()));
-    config.insert("tls".to_string(), serde_yaml::Value::Mapping(tls));
+    let mut tls = serde_yaml::Mapping::new();
+    tls.insert(Value::String("ca_file".into()), Value::String("/etc/narad/certs/ca.crt".into()));
+    tls.insert(Value::String("cert_file".into()), Value::String("/etc/narad/certs/agent.crt".into()));
+    tls.insert(Value::String("key_file".into()), Value::String("/etc/narad/certs/agent.key".into()));
+    config.insert(Value::String("tls".into()), Value::Mapping(tls));
 
-    let mut tunnel = HashMap::new();
-    tunnel.insert("enabled".to_string(), serde_yaml::Value::Bool(true));
-    tunnel.insert("listen_port_range".to_string(), {
-        let mut range = HashMap::new();
-        range.insert("0".to_string(), serde_yaml::Value::Number(51820.into()));
-        range.insert("1".to_string(), serde_yaml::Value::Number(51820.into()));
-        serde_yaml::Value::Mapping(range)
-    });
-    config.insert("tunnel".to_string(), serde_yaml::Value::Mapping(tunnel));
+    let mut tunnel = serde_yaml::Mapping::new();
+    tunnel.insert(Value::String("enabled".into()), Value::Bool(true));
+    let mut range = serde_yaml::Mapping::new();
+    range.insert(Value::String("0".into()), Value::Number(51820.into()));
+    range.insert(Value::String("1".into()), Value::Number(51820.into()));
+    tunnel.insert(Value::String("listen_port_range".into()), Value::Mapping(range));
+    config.insert(Value::String("tunnel".into()), Value::Mapping(tunnel));
 
     config
 }

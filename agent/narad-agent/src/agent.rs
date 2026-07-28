@@ -124,7 +124,7 @@ impl Agent {
             if let Err(e) = proxy.start().await {
                 warn!("Local proxy failed to start: {}", e);
             } else {
-                info!("Local proxy started on :9000 — apps connect via localhost:9000/{service-name}");
+                info!("Local proxy started on :9000 — apps connect via localhost:9000/{{service-name}}");
             }
         }
 
@@ -206,7 +206,7 @@ impl Agent {
         }
     }
 
-    async fn execute_command(&self, command: &str) {
+    async fn execute_command(&mut self, command: &str) {
         match command {
             "restart" => {
                 info!("Executing restart command");
@@ -265,7 +265,7 @@ impl Agent {
         }
     }
 
-    async fn setup_wireguard(&self) {
+    async fn setup_wireguard(&mut self) {
         if !self.config.tunnel.enabled {
             warn!("Tunnel not enabled in config");
             return;
