@@ -52,8 +52,8 @@ type WGTunnelOrchestrator struct {
 
 func NewWGTunnelOrchestrator(db *sqlx.DB, nccEndpoint string) *WGTunnelOrchestrator {
 	db.Exec(`CREATE TABLE IF NOT EXISTS wg_peers (
-		agent_id UUID PRIMARY KEY,
-		server_id UUID,
+		agent_id VARCHAR(255) PRIMARY KEY,
+		server_id VARCHAR(255),
 		public_key TEXT NOT NULL,
 		private_key TEXT NOT NULL DEFAULT '',
 		allocated_ip VARCHAR(45) NOT NULL,
@@ -65,8 +65,8 @@ func NewWGTunnelOrchestrator(db *sqlx.DB, nccEndpoint string) *WGTunnelOrchestra
 	)`)
 	db.Exec(`CREATE TABLE IF NOT EXISTS wg_links (
 		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-		source_agent_id UUID NOT NULL,
-		dest_agent_id UUID NOT NULL,
+		source_agent_id VARCHAR(255) NOT NULL,
+		dest_agent_id VARCHAR(255) NOT NULL,
 		source_ip VARCHAR(45) NOT NULL,
 		dest_ip VARCHAR(45) NOT NULL,
 		status VARCHAR(20) DEFAULT 'created',

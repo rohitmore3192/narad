@@ -34,7 +34,7 @@ export function MarketplacePage() {
       const qs = new URLSearchParams()
       if (search) qs.set('search', search)
       if (category) qs.set('category', category)
-      const res = await api<{ data: any[]; count: number; total: number; categories: string[] }>(`/api/v2/marketplace/catalog?${qs}`)
+      const res = await apiV2<{ data: any[]; count: number; total: number; categories: string[] }>('/api/v2/marketplace/catalog?' + qs.toString())
       return res
     },
   })

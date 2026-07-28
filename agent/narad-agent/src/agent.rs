@@ -128,6 +128,12 @@ impl Agent {
             }
         }
 
+        // Auto-setup WireGuard tunnel if available
+        if WireGuardManager::is_available() {
+            info!("WireGuard detected — setting up tunnel...");
+            self.setup_wireguard().await;
+        }
+
         self.heartbeat_loop().await?;
 
         Ok(())
@@ -277,15 +283,53 @@ impl Agent {
         }
 
         let (pub_key, priv_key) = WireGuardManager::generate_keypair();
-        info!("Generated WireGuard keypair. Public: {}...", &pub_key[..16]);
+        info!("Generated WireGuard keypair. Public: {}...", &pub_key[..16.min(pub_key.len())]);
+
+        // Register with NCC WireGuard orchestrator
+        let ncc_http = self.config.control_center.url.replace(":8443", ":9099");
+        let register_url = format!("{}/api/v2/wg/peers/register", ncc_http);
+        let body = serde_json::json!({
+            "agent_id": self.config.agent.id,
+            "server_id": "",
+            "public_key": pub_key,
+            "endpoint": format!("{}:{}", self.config.agent.name, self.config.tunnel.listen_port_range.0),
+        });
+
+        let client = reqwest::Client::new();
+        let resp = match client.post(&register_url).json(&body).send().await {
+            Ok(r) => r,
+            Err(e) => { warn!("Failed to register WG key with NCC: {}", e); return; }
+        };
+
+        let peer_data: serde_json::Value = match resp.json().await {
+            Ok(d) => d,
+            Err(e) => { warn!("Failed to parse WG registration response: {}", e); return; }
+        };
+
+        let allocated_ip = peer_data["data"]["allocated_ip"].as_str().unwrap_or("100.64.0.2");
+        info!("WireGuard IP allocated: {}", allocated_ip);
+
+        // Get peer config from NCC
+        let config_url = format!("{}/api/v2/wg/peers/{}/config", ncc_http, self.config.agent.id);
+        let config_resp = match client.get(&config_url).send().await {
+            Ok(r) => r,
+            Err(e) => { warn!("Failed to get WG config: {}", e); return; }
+        };
+        let wg_config: serde_json::Value = match config_resp.json().await {
+            Ok(d) => d,
+            Err(e) => { warn!("Failed to parse WG config: {}", e); return; }
+        };
+
+        let ncc_pub = wg_config["data"]["ncc_public_key"].as_str().unwrap_or("");
+        let ncc_ep = wg_config["data"]["ncc_endpoint"].as_str().unwrap_or("");
 
         let config = WireGuardConfig {
             private_key: priv_key,
-            public_key: pub_key.clone(),
-            allocated_ip: "100.64.0.2".to_string(),
+            public_key: pub_key,
+            allocated_ip: allocated_ip.to_string(),
             listen_port: self.config.tunnel.listen_port_range.0,
-            ncc_public_key: String::new(),
-            ncc_endpoint: String::new(),
+            ncc_public_key: ncc_pub.to_string(),
+            ncc_endpoint: ncc_ep.to_string(),
             ncc_ip: "100.64.0.1".to_string(),
         };
 

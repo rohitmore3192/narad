@@ -95,7 +95,11 @@ impl WireGuardManager {
         );
 
         // Write config to temporary file
-        let config_path = format!("/etc/wireguard/{}.conf", self.interface_name);
+        let config_path = if cfg!(target_os = "windows") {
+            format!("C:\\ProgramData\\Narad\\{}.conf", self.interface_name)
+        } else {
+            format!("/etc/wireguard/{}.conf", self.interface_name)
+        };
         std::fs::write(&config_path, &config_content)
             .map_err(|e| format!("Failed to write WireGuard config: {}", e))?;
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Plus, Search, AlertTriangle, Server as ServerIcon, RefreshCw } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { listServers, createServer } from '../api/servers'
+import { listServers, createServer, deleteServer } from '../api/servers'
 import { SkeletonTable } from '../components/shared/Skeleton'
 
 const statusBadge: Record<string, string> = {
@@ -28,6 +28,11 @@ export function ServerList() {
   const addMut = useMutation({
     mutationFn: () => createServer({ name: form.name, os: form.os, cpu_cores: form.cpu, ram_gb: form.ram, disk_gb: form.disk, environment: form.env, ip_address: '', status: 'offline' }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['servers'] }); setShowForm(false); setForm({ name: '', os: '', cpu: 4, ram: 16, disk: 100, env: 'development' }) },
+  })
+
+  const delMut = useMutation({
+    mutationFn: (id: string) => deleteServer(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['servers'] }),
   })
 
   const servers = data?.data || []
@@ -81,7 +86,7 @@ export function ServerList() {
       {isLoading ? <SkeletonTable rows={5} /> :
        error ? <div className="text-center py-10 glass rounded-xl border border-red-500/20"><AlertTriangle size={32} className="text-red-400 mx-auto mb-3" /><p className="text-red-400 text-sm">Failed to load servers</p></div> :
        filtered.length === 0 ? <div className="text-center py-16 glass rounded-xl border border-white/5"><ServerIcon size={48} className="text-gray-600 mx-auto mb-3" /><p className="text-gray-400">No servers yet</p><p className="text-gray-600 text-sm mt-2">Click Add Server or install the Agent</p></div> :
-       <div className="glass rounded-xl border border-white/5 overflow-hidden"><table className="w-full text-sm"><thead><tr className="border-b border-white/5 text-left text-gray-400 text-xs uppercase tracking-wider"><th className="py-3 px-4">Server</th><th className="py-3 px-4">IP</th><th className="py-3 px-4">OS</th><th className="py-3 px-4">CPU</th><th className="py-3 px-4">RAM</th><th className="py-3 px-4">Status</th></tr></thead><tbody>{filtered.map((s: any) => (<motion.tr key={s.id || s.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border-b border-white/5 hover:bg-white/5 cursor-pointer"><td className="py-3 px-4 text-gray-200 font-medium">{s.name}</td>                <td className="py-3 px-4 text-gray-400 font-mono text-xs">{s.ip_address || '—'}</td><td className="py-3 px-4 text-gray-400">{s.os || '—'}</td><td className="py-3 px-4 text-gray-400">{s.cpu_cores ? `${s.cpu_cores} cores` : '—'}</td><td className="py-3 px-4 text-gray-400">{s.ram_gb ? `${s.ram_gb} GB` : '—'}</td><td className="py-3 px-4"><span className={`text-xs px-2 py-1 rounded-full border ${statusBadge[s.status] || 'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>{s.status || 'unknown'}</span></td></motion.tr>))}</tbody></table></div>}
+       <div className="glass rounded-xl border border-white/5 overflow-hidden"><table className="w-full text-sm"><thead><tr className="border-b border-white/5 text-left text-gray-400 text-xs uppercase tracking-wider">            <th className="py-3 px-4">Server</th><th className="py-3 px-4">IP</th><th className="py-3 px-4">OS</th><th className="py-3 px-4">CPU</th><th className="py-3 px-4">RAM</th><th className="py-3 px-4">Status</th><th className="py-3 px-4 w-10"></th></tr></thead><tbody>{filtered.map((s: any) => (<motion.tr key={s.id || s.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border-b border-white/5 hover:bg-white/5 cursor-pointer"><td className="py-3 px-4 text-gray-200 font-medium">{s.name}</td>                <td className="py-3 px-4 text-gray-400 font-mono text-xs">{s.ip_address || '—'}</td><td className="py-3 px-4 text-gray-400">{s.os || '—'}</td><td className="py-3 px-4 text-gray-400">{s.cpu_cores ? `${s.cpu_cores} cores` : '—'}</td><td className="py-3 px-4 text-gray-400">{s.ram_gb ? `${s.ram_gb} GB` : '—'}</td><td className="py-3 px-4"><span className={`text-xs px-2 py-1 rounded-full border ${statusBadge[s.status] || 'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>{s.status || 'unknown'}</span></td><td className="py-3 px-4"><button onClick={(e: any) => { e.stopPropagation(); if (confirm('Delete server?')) delMut.mutate(s.id) }} className="text-red-400 hover:text-red-300 text-xs" title="Delete">✕</button></td></motion.tr>))}</tbody></table></div>}
     </div>
   )
 }
