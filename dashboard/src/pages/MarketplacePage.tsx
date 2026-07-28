@@ -5,7 +5,15 @@ import {
   ShoppingBag, Search, Download,
   Database, Activity, Globe, Box, MessageCircle
 } from 'lucide-react'
-import { api } from '../api/client'
+
+async function apiV2<T>(path: string, opts?: { method?: string; body?: unknown }): Promise<T> {
+  const t = localStorage.getItem('narad_token')
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (t) headers['Authorization'] = `Bearer ${t}`
+  const res = await fetch(`${path}`, { method: opts?.method || 'GET', headers, body: opts?.body ? JSON.stringify(opts.body) : undefined })
+  if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || `HTTP ${res.status}`) }
+  return res.json()
+}
 
 const categoryIcons: Record<string, any> = {
   database: Database,
@@ -33,7 +41,7 @@ export function MarketplacePage() {
 
   const installMut = useMutation({
     mutationFn: async ({ itemId, serverId }: { itemId: string; serverId: string }) => {
-      return api('/api/v2/marketplace/install', {
+      return apiV2('/api/v2/marketplace/install', {
         method: 'POST',
         body: JSON.stringify({ item_id: itemId, server_id: serverId }),
       })
@@ -80,7 +88,7 @@ export function MarketplacePage() {
           className={`px-3 py-1.5 rounded-lg text-xs transition-all ${!category ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}>
           All
         </button>
-        {categories.map(c => (
+        {categories.map((c: string) => (
           <button key={c} onClick={() => setCategory(c)}
             className={`px-3 py-1.5 rounded-lg text-xs capitalize transition-all flex items-center gap-1.5 ${category === c ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}>
             {c}
@@ -97,7 +105,7 @@ export function MarketplacePage() {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {items.map(item => {
+          {items.map((item: any) => {
             const Icon = categoryIcons[item.category] || Box
             return (
               <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
@@ -135,4 +143,5 @@ export function MarketplacePage() {
     </div>
   )
 }
+
 
